@@ -1,0 +1,115 @@
+{"app_name":"Awe","timestamp":"2026-12-29 14:56:19.00 +0000","app_version":"1.1.2","slice_uuid":"9b4f68ca-b677-30ef-a939-1115d78bd1f0","build_version":"4","platform":3,"bundleID":"com.huami.awetv","share_with_app_devs":0,"is_first_party":0,"bug_type":"309","os_version":"macOS 26.7.3 (25G342)","roots_installed":0,"name":"Awe","incident_id":"5826E087-24EC-4CC2-A5FD-39A93ACE437B"}
+{
+  "uptime" : 270,
+  "procRole" : "Foreground",
+  "version" : 2,
+  "userID" : 501,
+  "deployVersion" : 210,
+  "modelCode" : "VirtualMac2,1",
+  "coalitionID" : 1508,
+  "osVersion" : {
+    "train" : "macOS 26.7.3",
+    "build" : "25G342",
+    "releaseType" : "User"
+  },
+  "captureTime" : "2026-12-29 14:56:16.6347 +0000",
+  "codeSigningMonitor" : 0,
+  "incident" : "5826E087-24EC-4CC2-A5FD-39A93ACE437B",
+  "pid" : 5153,
+  "translated" : false,
+  "cpuType" : "ARM-64",
+  "procLaunch" : "2026-12-29 14:56:16.1997 +0000",
+  "procStartAbsTime" : 6473487758,
+  "procExitAbsTime" : 6477349257,
+  "procName" : "Awe",
+  "procPath" : "\/Users\/USER\/Library\/Developer\/CoreSimulator\/Devices\/364ABF55-CA16-4EBD-8365-B6827691F757\/data\/Containers\/Bundle\/Application\/732A5419-F122-428D-8FAF-9598E6C9FFCC\/Awe.app\/Awe",
+  "bundleInfo" : {"CFBundleShortVersionString":"1.1.2","CFBundleVersion":"4","CFBundleIdentifier":"com.huami.awetv"},
+  "storeInfo" : {"deviceIdentifierForVendor":"97A6679F-0365-5081-A416-8EB0347A685B","thirdParty":true},
+  "parentProc" : "launchd_sim",
+  "parentPid" : 4086,
+  "coalitionName" : "com.apple.CoreSimulator.SimDevice.364ABF55-CA16-4EBD-8365-B6827691F757",
+  "crashReporterKey" : "B014163C-0AEA-A910-4E6E-29EF4D36A819",
+  "appleIntelligenceStatus" : {"state":"unavailable","reasons":["deviceNotCapable","selectedSiriLanguageIneligibleInfo(und)","countryLocationIneligible","selectedSiriLanguageIneligible","countryBillingIneligible"]},
+  "developerMode" : 1,
+  "responsiblePid" : 1297,
+  "responsibleProc" : "SimulatorTrampoline",
+  "codeSigningID" : "",
+  "codeSigningTeamID" : "",
+  "codeSigningValidationCategory" : 0,
+  "codeSigningTrustLevel" : 4294967295,
+  "codeSigningAuxiliaryInfo" : 0,
+  "instructionByteStream" : {"beforePC":"vAAAADgBAABwAAAAAAEAAGgAAAAYAQAASAEAAGwBAAAwQYDSARAA1A==","atPC":"AwEAVH8jA9X9e7+p\/QMAkX30\/5e\/AwCR\/XvBqP8PX9bAA1\/WEC2A0g=="},
+  "bootSessionUUID" : "4E59AE3E-2A33-49D4-BA87-3177064B3994",
+  "fatalDyldError" : 1,
+  "sip" : "disabled",
+  "exception" : {"codes":"0x0000000000000000, 0x0000000000000000","rawCodes":[0,0],"type":"EXC_CRASH","signal":"SIGABRT"},
+  "termination" : {"code":1,"flags":518,"namespace":"DYLD","indicator":"Library missing","details":["(terminated at launch; ignore backtrace)"],"reasons":["Library not loaded: \/System\/Library\/Frameworks\/Foundation.framework\/Foundation","Referenced from: <9B4F68CA-B677-30EF-A939-1115D78BD1F0> \/Users\/USER\/Library\/Developer\/CoreSimulator\/Devices\/364ABF55-CA16-4EBD-8365-B6827691F757\/data\/Containers\/Bundle\/Application\/732A5419-F122-428D-8FAF-9598E6C9FFCC\/Awe.app\/Awe","Reason: tried: '\/System\/Library\/Frameworks\/Foundation.framework\/Versions\/C\/Foundation' (no such file), '\/System\/Volumes\/Preboot\/Cryptexes\/OS\/System\/Library\/Frameworks\/Foundation.framework\/Versions\/C\/Foundation' (no such file), '\/System\/Library\/Frameworks\/Foundation.framework\/Versions\/C\/Foundation' (wrong platform to load into process), '\/Library\/Developer\/CoreSimulator\/Volumes\/tvOS_23K51\/Library\/Developer\/CoreSimulator\/Profiles\/Runtimes\/tvOS 26.2.simruntime\/Contents\/Resources\/RuntimeRoot\/System\/Library\/Frameworks\/Foundation.framework\/Versions\/C\/Foundation' (no such file)"]},
+  "extMods" : {"caller":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"system":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"targeted":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"warnings":0},
+  "faultingThread" : 0,
+  "threads" : [{"triggered":true,"id":19919,"threadState":{"x":[{"value":6},{"value":1},{"value":6155571232},{"value":254},{"value":6155570208},{"value":0},{"value":0},{"value":0},{"value":32},{"value":1638451701749579847},{"value":8394967320,"symbolLocation":18392,"symbol":"lsl::sPoolBytes"},{"value":8395080000},{"value":131072},{"value":6569803776},{"value":1},{"value":85},{"value":521},{"value":6155569744},{"value":0},{"value":0},{"value":6155570208},{"value":254},{"value":6155571232},{"value":1},{"value":6},{"value":0},{"value":520552452},{"value":1},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6571589636},"cpsr":{"value":2147487744},"fp":{"value":6155570160},"sp":{"value":6155570096},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6570961828,"matchesCrashFrame":1},"far":{"value":0}},"frames":[{"imageOffset":23460,"symbol":"__abort_with_payload","symbolLocation":8,"imageIndex":1},{"imageOffset":651268,"symbol":"abort_with_payload_wrapper_internal","symbolLocation":104,"imageIndex":1},{"imageOffset":651320,"symbol":"abort_with_payload","symbolLocation":16,"imageIndex":1},{"imageOffset":154948,"symbol":"dyld4::halt(char const*, dyld4::StructuredError const*)","symbolLocation":312,"imageIndex":1},{"imageOffset":139056,"symbol":"dyld4::prepare(dyld4::APIs&, mach_o::UnsafeHeader const*)","symbolLocation":5092,"imageIndex":1},{"imageOffset":133936,"symbol":"dyld4::start(dyld4::KernelArgs*, void*, void*, unsigned long long)::$_1::operator()() const","symbolLocation":320,"imageIndex":1},{"imageOffset":132236,"symbol":"start","symbolLocation":6904,"imageIndex":1}]}],
+  "usedImages" : [
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4311302144,
+    "CFBundleShortVersionString" : "1.1.2",
+    "CFBundleIdentifier" : "com.huami.awetv",
+    "size" : 2605056,
+    "uuid" : "9b4f68ca-b677-30ef-a939-1115d78bd1f0",
+    "path" : "\/Users\/USER\/Library\/Developer\/CoreSimulator\/Devices\/364ABF55-CA16-4EBD-8365-B6827691F757\/data\/Containers\/Bundle\/Application\/732A5419-F122-428D-8FAF-9598E6C9FFCC\/Awe.app\/Awe",
+    "name" : "Awe",
+    "CFBundleVersion" : "4"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 6570938368,
+    "size" : 734500,
+    "uuid" : "57f4e7e7-a497-38bb-a3d2-a459c622460b",
+    "path" : "\/usr\/lib\/dyld",
+    "name" : "dyld"
+  },
+  {
+    "size" : 0,
+    "source" : "A",
+    "base" : 0,
+    "uuid" : "00000000-0000-0000-0000-000000000000"
+  }
+],
+  "sharedCache" : {
+  "base" : 6569803776,
+  "size" : 6004457472,
+  "uuid" : "56043af2-8521-3289-a40c-81757c0e7d2c"
+},
+  "vmSummary" : "ReadOnly portion of Libraries: Total=578.1M resident=0K(0%) swapped_out_or_unallocated=578.1M(100%)\nWritable regions: Total=8368K written=96K(1%) resident=96K(1%) swapped_out=0K(0%) unallocated=8272K(99%)\n\n                                VIRTUAL   REGION \nREGION TYPE                        SIZE    COUNT (non-coalesced) \n===========                     =======  ======= \nSTACK GUARD                       56.0M        1 \nStack                             8176K        1 \n__AUTH_CONST                        23K        1 \n__DATA                             148K        3 \n__DATA_CONST                        89K        2 \n__DATA_DIRTY                        14K        1 \n__LINKEDIT                       574.9M        2 \n__TEXT                            3264K        2 \n__TPRO_CONST                       128K        1 \ndyld private memory                 16K        1 \npage table in kernel                96K        1 \n===========                     =======  ======= \nTOTAL                            642.6M       16 \n",
+  "legacyInfo" : {
+  "threadTriggered" : {
+
+  }
+},
+  "logWritingSignature" : "48883a2e23460749d7c0e1b4813fa152b1fc352f",
+  "roots_installed" : 0,
+  "bug_type" : "309",
+  "trmStatus" : 2105344,
+  "trialInfo" : {
+  "rollouts" : [
+    {
+      "rolloutId" : "66d35d7fe4d6bf7664f40ddf",
+      "factorPackIds" : [
+        "68c1a34bd359577bbe8f2182"
+      ],
+      "deploymentId" : 240000069
+    },
+    {
+      "rolloutId" : "64b21a7351cbb02ce3442e4e",
+      "factorPackIds" : [
+        "6647f0f7b6a75d3dc32993e7"
+      ],
+      "deploymentId" : 240000042
+    }
+  ],
+  "experiments" : [
+
+  ]
+}
+}
