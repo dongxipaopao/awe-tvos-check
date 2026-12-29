@@ -82,6 +82,15 @@ jobs:
           xcrun simctl spawn "$DEV" launchctl list 2>/dev/null | grep -i awe >> launch.txt || true
           xcrun simctl io "$DEV" screenshot shot-home.png || true
           xcrun simctl spawn "$DEV" launchctl list 2>/dev/null | grep -i awe >> launch.txt || true
+          # 逐个 tab 再截一张：-tvStartTab 让 App 启动就落在那个 tab
+          for t in live nearby following; do
+            xcrun simctl terminate "$DEV" com.huami.awetv >/dev/null 2>&1 || true
+            sleep 2
+            xcrun simctl launch "$DEV" com.huami.awetv -tvStartTab "$t" >> launch.txt 2>&1 || true
+            sleep 22
+            xcrun simctl io "$DEV" screenshot "shot-$t.png" || true
+            xcrun simctl spawn "$DEV" launchctl list 2>/dev/null | grep -i awe >> launch.txt || true
+          done
           xcrun simctl spawn "$DEV" log show --last 4m --predicate 'process == "Awe"' > app.log 2>/dev/null || true
           mkdir -p crashes
           for d in ~/Library/Logs/DiagnosticReports "$HOME/Library/Developer/CoreSimulator/Devices/$DEV/data/Library/Logs/CrashReporter"; do
@@ -101,9 +110,9 @@ jobs:
           if [ -f app/build/AweTV.ipa ] && [ -n "$IPA_KEY" ]; then
             openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -in app/build/AweTV.ipa -out logs/AweTV.ipa.enc -pass env:IPA_KEY
           fi
-          if [ -f shot-home.png ] && [ -n "$IPA_KEY" ]; then
-            openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -in shot-home.png -out logs/shot-home.png.enc -pass env:IPA_KEY
-          fi
+          for f in shot-*.png; do
+            [ -f "$f" ] && [ -n "$IPA_KEY" ] && openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -in "$f" -out "logs/$f.enc" -pass env:IPA_KEY
+          done
           ls -la logs
 
       - name: 结果写回仓库（日志 + 密文）
