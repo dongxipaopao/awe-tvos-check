@@ -6,13 +6,26 @@
     nonisolated(unsafe) private static let secrets: [(NSRegularExpression, String)] = [
     ^~~~~~~~~~~~~~~~~~~~
     
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:359:31: warning: 'main' was deprecated in tvOS 26.0: Use a UIScreen instance found through context instead (i.e, view.window.windowScene.screen), or for properties like UIScreen.scale with trait equivalents, use a traitCollection found through context.
-        let screen = UIScreen.main.bounds.size
-                              ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Net/AppFeed.swift:41:57: warning: main actor-isolated static property 'requestJS' cannot be accessed from outside of the actor; this is an error in the Swift 6 language mode
-        let script = "(function (raw) {" + DouyinBridge.requestJS + "\n" + body + "})"
-                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                     await 
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift:298:37: warning: capture of 's' with non-Sendable type 'PlayerPool.Slot?' in a '@Sendable' closure
+                guard let self, let s, s.postID == self.currentID, !s.leads else { return }
+                                    ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift:38:25: note: class 'Slot' does not conform to the 'Sendable' protocol
+    private final class Slot {
+                        ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Resume.swift:22:54: warning: main actor-isolated static property 'file' can not be referenced from a Sendable closure
+            try? JSONEncoder().encode(all).write(to: file, options: .atomic)
+                                                     ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Resume.swift:7:24: note: static property declared here
+    private static let file = URL.applicationSupportDirectory.appending(path: "seen.json")
+                       ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Support/Diagnostics.swift:13:5: warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type 'DateFormatter', consider removing it
+    nonisolated(unsafe) private static let clock: DateFormatter = {
+    ^~~~~~~~~~~~~~~~~~~~
+    
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Support/Diagnostics.swift:50:5: warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type '[(NSRegularExpression, String)]', consider removing it
+    nonisolated(unsafe) private static let secrets: [(NSRegularExpression, String)] = [
+    ^~~~~~~~~~~~~~~~~~~~
+    
 /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:804:13: warning: initialization of immutable value 'd' was never used; consider replacing with assignment to '_' or removing it
         let d = try? await call(Self.watchJS, args: [
         ~~~~^
@@ -374,26 +387,13 @@ open func unlock()}
         let script = "(function (raw) {" + DouyinBridge.requestJS + "\n" + body + "})"
                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                      await 
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift:298:37: warning: capture of 's' with non-Sendable type 'PlayerPool.Slot?' in a '@Sendable' closure
-                guard let self, let s, s.postID == self.currentID, !s.leads else { return }
-                                    ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift:38:25: note: class 'Slot' does not conform to the 'Sendable' protocol
-    private final class Slot {
-                        ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Resume.swift:22:54: warning: main actor-isolated static property 'file' can not be referenced from a Sendable closure
-            try? JSONEncoder().encode(all).write(to: file, options: .atomic)
-                                                     ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Resume.swift:7:24: note: static property declared here
-    private static let file = URL.applicationSupportDirectory.appending(path: "seen.json")
-                       ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Support/Diagnostics.swift:13:5: warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type 'DateFormatter', consider removing it
-    nonisolated(unsafe) private static let clock: DateFormatter = {
-    ^~~~~~~~~~~~~~~~~~~~
-    
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Support/Diagnostics.swift:50:5: warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type '[(NSRegularExpression, String)]', consider removing it
-    nonisolated(unsafe) private static let secrets: [(NSRegularExpression, String)] = [
-    ^~~~~~~~~~~~~~~~~~~~
-    
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:359:31: warning: 'main' was deprecated in tvOS 26.0: Use a UIScreen instance found through context instead (i.e, view.window.windowScene.screen), or for properties like UIScreen.scale with trait equivalents, use a traitCollection found through context.
+        let screen = UIScreen.main.bounds.size
+                              ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Net/AppFeed.swift:41:57: warning: main actor-isolated static property 'requestJS' cannot be accessed from outside of the actor; this is an error in the Swift 6 language mode
+        let script = "(function (raw) {" + DouyinBridge.requestJS + "\n" + body + "})"
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                     await 
 /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift:298:37: warning: capture of 's' with non-Sendable type 'PlayerPool.Slot?' in a '@Sendable' closure
                 guard let self, let s, s.postID == self.currentID, !s.leads else { return }
                                     ^

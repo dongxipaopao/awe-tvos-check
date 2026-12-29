@@ -1,10 +1,10 @@
-com.huami.awetv: 4672
+com.huami.awetv: 5750
 --- launch state ---
-4672	0	UIKitApplication:com.huami.awetv[6c44][rb-legacy]
-4672	0	UIKitApplication:com.huami.awetv[6c44][rb-legacy]
-com.huami.awetv: 6076
-6076	0	UIKitApplication:com.huami.awetv[763a][rb-legacy]
-com.huami.awetv: 6939
-6939	0	UIKitApplication:com.huami.awetv[ec97][rb-legacy]
-com.huami.awetv: 8176
-8176	0	UIKitApplication:com.huami.awetv[51d8][rb-legacy]
+5750	0	UIKitApplication:com.huami.awetv[3981][rb-legacy]
+5750	0	UIKitApplication:com.huami.awetv[3981][rb-legacy]
+com.huami.awetv: 6743
+6743	0	UIKitApplication:com.huami.awetv[5569][rb-legacy]
+com.huami.awetv: 7895
+7895	0	UIKitApplication:com.huami.awetv[f599][rb-legacy]
+com.huami.awetv: 9154
+9154	0	UIKitApplication:com.huami.awetv[85c9][rb-legacy]
