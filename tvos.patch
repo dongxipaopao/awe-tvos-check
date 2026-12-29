@@ -1088,10 +1088,10 @@ index 0000000..60e9717
 +}
 diff --git a/AweTV/TVTheme.swift b/AweTV/TVTheme.swift
 new file mode 100644
-index 0000000..95a6727
+index 0000000..09abcdb
 --- /dev/null
 +++ b/AweTV/TVTheme.swift
-@@ -0,0 +1,147 @@
+@@ -0,0 +1,145 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import SwiftUI
 +
@@ -1165,17 +1165,15 @@ index 0000000..95a6727
 +                .padding(.horizontal, 26)
 +                .padding(.vertical, 12)
 +                .background {
-+                    // 选中用渐变色，焦点用白色：两者同时出现也一眼能分清
++                    // 只有"选中"才用渐变色；焦点一律只加白描边，绝不改底色，避免看起来像选中了两个
 +                    if active {
 +                        Capsule().fill(TVPalette.accent)
-+                    } else if focused {
-+                        Capsule().fill(Color.white)
 +                    } else {
-+                        Capsule().fill(Color.white.opacity(0.10))
++                        Capsule().fill(Color.white.opacity(focused ? 0.16 : 0.10))
 +                    }
 +                }
 +                .overlay {
-+                    if focused, active {
++                    if focused {
 +                        Capsule().strokeBorder(Color.white.opacity(0.95), lineWidth: 3)
 +                    }
 +                }
