@@ -1299,7 +1299,7 @@ index 1f0fc2d..444fb68 100644
      targets: [
          .target(name: "AweCore", resources: [.process("Resources")], swiftSettings: [.swiftLanguageMode(.v5)]),
 diff --git a/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift b/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift
-index 99d4a91..2a14e6a 100644
+index 99d4a91..df2f723 100644
 --- a/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift
 +++ b/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift
 @@ -9,9 +9,13 @@
@@ -1333,7 +1333,7 @@ index 99d4a91..2a14e6a 100644
      /// 隐藏网页用到时才建：推荐流、评论这些走原生请求，不需要它。只刷视频时进程里没有 WebKit。
      private(set) var webIfLoaded: WKWebView?
      var web: WKWebView {
-@@ -686,6 +691,53 @@ final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
+@@ -686,6 +691,56 @@ final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
          }
      }
  
@@ -1376,6 +1376,9 @@ index 99d4a91..2a14e6a 100644
 +    var web: DYWebView? { nil }
 +    var webIfLoaded: DYWebView? { nil }
 +
++    /// 主签名页：tvOS 没有签名页，留一个空位让共享代码照常编译。
++    static weak var primary: DouyinBridge?
++
 +    /// 直播列表：原生引擎直接请求（不经过 live.douyin.com 的网页）。
 +    private func callLive(_ body: String, args: [String: Any]) async throws -> Data {
 +        guard let s = await DYNativeJS.shared.run(prelude: Self.requestJS, body: body, args: args, name: "live"),
@@ -1387,7 +1390,7 @@ index 99d4a91..2a14e6a 100644
      /// 在抖音页面里发请求（页面 SDK 自动签名），JS 端把大 JSON 裁成精简结构再回传
      func call(_ body: String, args: [String: Any], attempts: Int = 3) async throws -> Data {
          let isWrite = DYNativeJS.isWrite(body)
-@@ -708,6 +760,7 @@ final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
+@@ -708,6 +763,7 @@ final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
              DYLiveModel.log("DDNATIVEJS needs-page \(tag)")
              throw DYError.bad("加载失败，请稍后重试")
          }
@@ -1395,7 +1398,7 @@ index 99d4a91..2a14e6a 100644
          var lastErr: Error = DYError.notReady
          for attempt in 0..<attempts {
              let revived = revivePageIfDead()
-@@ -726,6 +779,9 @@ final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
+@@ -726,6 +782,9 @@ final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
              }
          }
          throw lastErr
@@ -1405,7 +1408,7 @@ index 99d4a91..2a14e6a 100644
      }
  
      private var refreshIndex = 1
-@@ -1441,3 +1497,8 @@ final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
+@@ -1441,3 +1500,8 @@ final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
      return JSON.stringify({ status: r.s, items, cursor: d.cursor || 0, hasMore: !!d.has_more, total: d.total || 0, msg: null });
      """#
  }
@@ -1414,6 +1417,19 @@ index 99d4a91..2a14e6a 100644
 +/// 签名页的导航回调在类里（只在有 WebKit 的平台编译），协议在这里补上。
 +extension DouyinBridge: WKNavigationDelegate {}
 +#endif
+diff --git a/Packages/AweCore/Sources/AweCore/Bridge/FollowLiveLogic.swift b/Packages/AweCore/Sources/AweCore/Bridge/FollowLiveLogic.swift
+index 16ec37a..5f1d13a 100644
+--- a/Packages/AweCore/Sources/AweCore/Bridge/FollowLiveLogic.swift
++++ b/Packages/AweCore/Sources/AweCore/Bridge/FollowLiveLogic.swift
+@@ -180,6 +180,8 @@ struct DYFollowMetadataCache {
+     private var storedAt: Date?
+     private var items: [DYFollowMetadata] = []
+ 
++    init(ttl: TimeInterval) { self.ttl = ttl }
++
+     mutating func store(_ items: [DYFollowMetadata], now: Date) {
+         guard !items.isEmpty else { return }
+         self.items = items
 diff --git a/Packages/AweCore/Sources/AweCore/Danmaku/DanmakuView.swift b/Packages/AweCore/Sources/AweCore/Danmaku/DanmakuView.swift
 index 2480f81..c251ffd 100644
 --- a/Packages/AweCore/Sources/AweCore/Danmaku/DanmakuView.swift
@@ -1938,10 +1954,10 @@ index 0000000..acfd572
 +}
 diff --git a/Packages/AweCore/Sources/AweCore/Support/TVStubs.swift b/Packages/AweCore/Sources/AweCore/Support/TVStubs.swift
 new file mode 100644
-index 0000000..16c6601
+index 0000000..2e9ca9f
 --- /dev/null
 +++ b/Packages/AweCore/Sources/AweCore/Support/TVStubs.swift
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,62 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +// Apple TV（tvOS）：网页签名页、网页登录页、网页验证都不存在。
 +// 这里给出这些模块在 tvOS 上的替身，只保留其它代码引用到的接口。
@@ -1953,6 +1969,42 @@ index 0000000..16c6601
 +    enum Outcome: Equatable { case passed, failed(String), cancelled }
 +    static var log: (String) -> Void = { _ in }
 +    static func run(decision: String) async -> Outcome { .failed("Apple TV 上无法完成网页验证") }
++}
++
++/// 登录态：tvOS 上没有网页 cookie，直接看原生登录的 cookie 罐。
++enum DYLoginState {
++    static func sessionValue() async -> String? {
++        await DYNativeCookies.load().map["sessionid"]
++    }
++    static func hasSession() async -> Bool { await DYNativeCookies.loggedIn() }
++}
++
++/// 风控要求身份验证时网页层抛出的错误；tvOS 上没有网页可承载，仅用于类型匹配。
++struct DYCommentNeedsVerify: Error {
++    let decision: String
++}
++
++/// 私信在 tvOS 上没有网页输入框这条通道：同名接口照常编译，运行时明确回报不支持。
++enum DYChatPage {
++    enum Outcome: Equatable { case submitted, notSent(String), unconfirmed }
++    static var loadedWeb: DYWebView? { nil }
++    static func warm() {}
++    static func rest() {}
++    static func close() {}
++    static func send(_ text: String, conversation id: String, peer: String?) async -> Outcome {
++        .notSent("Apple TV 上暂不支持发送私信")
++    }
++    static func send(image: Data, conversation id: String, peer: String?) async -> Outcome {
++        .notSent("Apple TV 上暂不支持发送图片")
++    }
++}
++
++/// 转发给好友同样依赖网页：tvOS 上明确报不支持。
++enum DYSharePage {
++    static func reset() {}
++    static func send(_ url: URL, to recipient: String, note: String) async throws {
++        throw AweError.failed("Apple TV 上暂不支持转发给好友")
++    }
 +}
 +
 +/// 登录凭据的导入导出原本依赖网页存储；tvOS 用原生扫码登录，没有可导出的网页会话。
