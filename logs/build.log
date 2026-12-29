@@ -1,0 +1,341 @@
+2026-12-29 13:14:34.645 xcodebuild[1459:7753] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:341:1: error: unexpected tokens in '#if' body
+final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
+^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:343:1: error: unexpected tokens in '#if' body
+final class DouyinBridge: NSObject, ObservableObject {
+^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:383:20: error: static methods may only be declared on a type
+    private static func attach(_ w: WKWebView) {
+            ~~~~~~~^
+            
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:411:30: error: initializers may only be declared within a type
+    override convenience init() {
+                             ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:416:17: error: static properties may only be declared on a type
+    static weak var primary: DouyinBridge?
+    ~~~~~~~     ^
+    
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:418:9: error: initializers may only be declared within a type
+    init(startURL: URL) {
+        ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:424:20: error: static methods may only be declared on a type
+    private static func makeWeb() -> WKWebView {
+            ~~~~~~~^
+            
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:501:12: error: static properties may only be declared on a type
+    static let beatWatchJS = #"""
+    ~~~~~~~^
+    
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:514:12: error: static properties may only be declared on a type
+    static let signSecsKey = "douduo_sign_secs_v1"
+    ~~~~~~~^
+    
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:555:20: error: static properties may only be declared on a type
+    private static let hookStateJS = #"""
+            ~~~~~~~^
+            
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:793:12: error: static properties may only be declared on a type
+    static let installTime: Int = {
+    ~~~~~~~^
+    
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:813:12: error: static properties may only be declared on a type
+    static var composerNoMediaJS: String { noMediaJS }
+    ~~~~~~~^
+    
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:815:12: error: static properties may only be declared on a type
+    static let noMediaJS = """
+    ~~~~~~~^
+    
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:900:20: error: static methods may only be declared on a type
+    private static func interpret(_ r: DYActionResp) -> DYActionResult {
+            ~~~~~~~^
+            
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1076:20: error: static methods may only be declared on a type
+    private static func elapsed(since started: TimeInterval) -> String {
+            ~~~~~~~^
+            
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1102:20: error: static properties may only be declared on a type
+    private static let zoneJS = #"""
+            ~~~~~~~^
+            
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1122:20: error: static properties may only be declared on a type
+    private static let liveJS = #"""
+            ~~~~~~~^
+            
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1142:20: error: static properties may only be declared on a type
+    private static let diggJS = #"""
+            ~~~~~~~^
+            
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1163:20: error: static properties may only be declared on a type
+    private static let dislikeJS = #"""
+            ~~~~~~~^
+            
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1170:20: error: static properties may only be declared on a type
+    private static let favJS = #"""
+            ~~~~~~~^
+            
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1185:20: error: static properties may only be declared on a type
+    private static let quietPageJS = #"""
+            ~~~~~~~^
+            
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1198:20: error: static properties may only be declared on a type
+    private static let loginJS = #"""
+            ~~~~~~~^
+            
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1203:12: error: static properties may only be declared on a type
+    static let requestJS = #"""
+    ~~~~~~~^
+    
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1392:20: error: static properties may only be declared on a type
+    private static let tabFeedJS = #"""
+            ~~~~~~~^
+            
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1457:20: error: static properties may only be declared on a type
+    private static let watchJS = #"""
+            ~~~~~~~^
+            
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1470:20: error: static properties may only be declared on a type
+    private static let commentJS = #"""
+            ~~~~~~~^
+            
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1503:1: error: extraneous '}' at top level
+}
+^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:435:5: error: unexpected '}' in conditional compilation block
+    }
+    ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:477:24: error: static methods may only be declared on a type
+    nonisolated static func isKickDecision(_ data: Data) -> Bool {
+                ~~~~~~~^
+                
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:486:5: error: attribute 'private' can only be used in a non-local scope
+    private func sendViaPage(_ cmd: Cmd, _ payload: Data, identity: (token: String, deviceID: String)?) async throws -> DYPB.Fields {
+    ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:508:5: error: attribute 'private' can only be used in a non-local scope
+    private func call(_ cmd: Cmd, _ payload: Data, identity: (token: String, deviceID: String)? = nil, retried: Bool = false) async throws -> DYPB.Fields {
+    ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:550:17: error: attribute 'private' can only be used in a non-local scope
+    nonisolated private static func conversation(_ raw: Data) -> DYIMConversation? {
+                ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:550:32: error: static methods may only be declared on a type
+    nonisolated private static func conversation(_ raw: Data) -> DYIMConversation? {
+                        ~~~~~~~^
+                        
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:574:24: error: static methods may only be declared on a type
+    nonisolated static func message(_ raw: Data) -> DYIMMessage? {
+                ~~~~~~~^
+                
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:588:24: error: static methods may only be declared on a type
+    nonisolated static func map(_ values: [DYPB.Value]?) -> [String: String] {
+                ~~~~~~~^
+                
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:672:5: error: attribute 'private' can only be used in a non-local scope
+    private var userCache: [String: DYIMUser] = [:]
+    ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:673:5: error: attribute 'private' can only be used in a non-local scope
+    private var userCacheLoaded = false
+    ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:675:5: error: attribute 'private' can only be used in a non-local scope
+    private var followFresh = Set<String>()
+    ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:676:5: error: attribute 'private' can only be used in a non-local scope
+    private static var userCacheURL: URL {
+    ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:676:20: error: static properties may only be declared on a type
+    private static var userCacheURL: URL {
+            ~~~~~~~^
+            
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:683:5: error: attribute 'private' can only be used in a non-local scope
+    private func loadUserCache() {
+    ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:690:5: error: attribute 'private' can only be used in a non-local scope
+    private func saveUserCache() {
+    ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:723:5: error: attribute 'private' can only be used in a non-local scope
+    private func refresh(_ c: DYIMConversation) async throws -> DYIMConversation {
+    ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:804:5: error: attribute 'private' can only be used in a non-local scope
+    private func writeViaPage(_ cmd: Cmd, _ payload: Data) async throws -> DYPB.Fields {
+    ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:866:24: error: static methods may only be declared on a type
+    nonisolated static func count(_ v: UInt64) -> Int {
+                ~~~~~~~^
+                
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:906:1: error: expected '}' in class
+
+^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:323:24: note: to match this opening '{'
+final class DYNativeIM {
+                       ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:341:1: error: Unexpected tokens in '#if' body
+final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
+^ (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:343:1: error: Unexpected tokens in '#if' body
+final class DouyinBridge: NSObject, ObservableObject {
+^ (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:383:20: error: Static methods may only be declared on a type
+    private static func attach(_ w: WKWebView) {
+            ~~~~~~~^
+             (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:411:30: error: Initializers may only be declared within a type
+    override convenience init() {
+                             ^ (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:416:17: error: Static properties may only be declared on a type
+    static weak var primary: DouyinBridge?
+    ~~~~~~~     ^
+     (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:418:9: error: Initializers may only be declared within a type
+    init(startURL: URL) {
+        ^ (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:424:20: error: Static methods may only be declared on a type
+    private static func makeWeb() -> WKWebView {
+            ~~~~~~~^
+             (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:501:12: error: Static properties may only be declared on a type
+    static let beatWatchJS = #"""
+    ~~~~~~~^
+     (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:514:12: error: Static properties may only be declared on a type
+    static let signSecsKey = "douduo_sign_secs_v1"
+    ~~~~~~~^
+     (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:555:20: error: Static properties may only be declared on a type
+    private static let hookStateJS = #"""
+            ~~~~~~~^
+             (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:793:12: error: Static properties may only be declared on a type
+    static let installTime: Int = {
+    ~~~~~~~^
+     (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:813:12: error: Static properties may only be declared on a type
+    static var composerNoMediaJS: String { noMediaJS }
+    ~~~~~~~^
+     (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:815:12: error: Static properties may only be declared on a type
+    static let noMediaJS = """
+    ~~~~~~~^
+     (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:900:20: error: Static methods may only be declared on a type
+    private static func interpret(_ r: DYActionResp) -> DYActionResult {
+            ~~~~~~~^
+             (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1076:20: error: Static methods may only be declared on a type
+    private static func elapsed(since started: TimeInterval) -> String {
+            ~~~~~~~^
+             (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1102:20: error: Static properties may only be declared on a type
+    private static let zoneJS = #"""
+            ~~~~~~~^
+             (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1122:20: error: Static properties may only be declared on a type
+    private static let liveJS = #"""
+            ~~~~~~~^
+             (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1142:20: error: Static properties may only be declared on a type
+    private static let diggJS = #"""
+            ~~~~~~~^
+             (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1163:20: error: Static properties may only be declared on a type
+    private static let dislikeJS = #"""
+            ~~~~~~~^
+             (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1170:20: error: Static properties may only be declared on a type
+    private static let favJS = #"""
+            ~~~~~~~^
+             (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1185:20: error: Static properties may only be declared on a type
+    private static let quietPageJS = #"""
+            ~~~~~~~^
+             (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1198:20: error: Static properties may only be declared on a type
+    private static let loginJS = #"""
+            ~~~~~~~^
+             (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1203:12: error: Static properties may only be declared on a type
+    static let requestJS = #"""
+    ~~~~~~~^
+     (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1392:20: error: Static properties may only be declared on a type
+    private static let tabFeedJS = #"""
+            ~~~~~~~^
+             (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1457:20: error: Static properties may only be declared on a type
+    private static let watchJS = #"""
+            ~~~~~~~^
+             (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1470:20: error: Static properties may only be declared on a type
+    private static let commentJS = #"""
+            ~~~~~~~^
+             (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1503:1: error: Extraneous '}' at top level
+}
+^ (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:435:5: error: Unexpected '}' in conditional compilation block
+    }
+    ^ (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:477:24: error: Static methods may only be declared on a type
+    nonisolated static func isKickDecision(_ data: Data) -> Bool {
+                ~~~~~~~^
+                 (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:486:5: error: Attribute 'private' can only be used in a non-local scope
+    private func sendViaPage(_ cmd: Cmd, _ payload: Data, identity: (token: String, deviceID: String)?) async throws -> DYPB.Fields {
+    ^ (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:508:5: error: Attribute 'private' can only be used in a non-local scope
+    private func call(_ cmd: Cmd, _ payload: Data, identity: (token: String, deviceID: String)? = nil, retried: Bool = false) async throws -> DYPB.Fields {
+    ^ (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:550:17: error: Attribute 'private' can only be used in a non-local scope
+    nonisolated private static func conversation(_ raw: Data) -> DYIMConversation? {
+                ^ (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:550:32: error: Static methods may only be declared on a type
+    nonisolated private static func conversation(_ raw: Data) -> DYIMConversation? {
+                        ~~~~~~~^
+                         (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:574:24: error: Static methods may only be declared on a type
+    nonisolated static func message(_ raw: Data) -> DYIMMessage? {
+                ~~~~~~~^
+                 (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:588:24: error: Static methods may only be declared on a type
+    nonisolated static func map(_ values: [DYPB.Value]?) -> [String: String] {
+                ~~~~~~~^
+                 (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:672:5: error: Attribute 'private' can only be used in a non-local scope
+    private var userCache: [String: DYIMUser] = [:]
+    ^ (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:673:5: error: Attribute 'private' can only be used in a non-local scope
+    private var userCacheLoaded = false
+    ^ (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:675:5: error: Attribute 'private' can only be used in a non-local scope
+    private var followFresh = Set<String>()
+    ^ (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:676:5: error: Attribute 'private' can only be used in a non-local scope
+    private static var userCacheURL: URL {
+    ^ (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:676:20: error: Static properties may only be declared on a type
+    private static var userCacheURL: URL {
+            ~~~~~~~^
+             (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:683:5: error: Attribute 'private' can only be used in a non-local scope
+    private func loadUserCache() {
+    ^ (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:690:5: error: Attribute 'private' can only be used in a non-local scope
+    private func saveUserCache() {
+    ^ (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:723:5: error: Attribute 'private' can only be used in a non-local scope
+    private func refresh(_ c: DYIMConversation) async throws -> DYIMConversation {
+    ^ (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:804:5: error: Attribute 'private' can only be used in a non-local scope
+    private func writeViaPage(_ cmd: Cmd, _ payload: Data) async throws -> DYPB.Fields {
+    ^ (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:866:24: error: Static methods may only be declared on a type
+    nonisolated static func count(_ v: UInt64) -> Int {
+                ~~~~~~~^
+                 (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:906:1: error: Expected '}' in class
+
+^ (in target 'AweCore' from project 'AweCore')
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:323:24: note: To match this opening '{'
+final class DYNativeIM {
+                       ^ (in target 'AweCore' from project 'AweCore')
+** BUILD FAILED **
+
