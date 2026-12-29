@@ -1,341 +1,424 @@
-2026-12-29 13:14:34.645 xcodebuild[1459:7753] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:341:1: error: unexpected tokens in '#if' body
-final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
-^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:343:1: error: unexpected tokens in '#if' body
-final class DouyinBridge: NSObject, ObservableObject {
-^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:383:20: error: static methods may only be declared on a type
-    private static func attach(_ w: WKWebView) {
-            ~~~~~~~^
-            
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:411:30: error: initializers may only be declared within a type
-    override convenience init() {
-                             ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:416:17: error: static properties may only be declared on a type
-    static weak var primary: DouyinBridge?
-    ~~~~~~~     ^
-    
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:418:9: error: initializers may only be declared within a type
-    init(startURL: URL) {
-        ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:424:20: error: static methods may only be declared on a type
-    private static func makeWeb() -> WKWebView {
-            ~~~~~~~^
-            
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:501:12: error: static properties may only be declared on a type
-    static let beatWatchJS = #"""
-    ~~~~~~~^
-    
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:514:12: error: static properties may only be declared on a type
-    static let signSecsKey = "douduo_sign_secs_v1"
-    ~~~~~~~^
-    
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:555:20: error: static properties may only be declared on a type
-    private static let hookStateJS = #"""
-            ~~~~~~~^
-            
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:793:12: error: static properties may only be declared on a type
-    static let installTime: Int = {
-    ~~~~~~~^
-    
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:813:12: error: static properties may only be declared on a type
-    static var composerNoMediaJS: String { noMediaJS }
-    ~~~~~~~^
-    
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:815:12: error: static properties may only be declared on a type
-    static let noMediaJS = """
-    ~~~~~~~^
-    
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:900:20: error: static methods may only be declared on a type
-    private static func interpret(_ r: DYActionResp) -> DYActionResult {
-            ~~~~~~~^
-            
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1076:20: error: static methods may only be declared on a type
-    private static func elapsed(since started: TimeInterval) -> String {
-            ~~~~~~~^
-            
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1102:20: error: static properties may only be declared on a type
-    private static let zoneJS = #"""
-            ~~~~~~~^
-            
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1122:20: error: static properties may only be declared on a type
-    private static let liveJS = #"""
-            ~~~~~~~^
-            
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1142:20: error: static properties may only be declared on a type
-    private static let diggJS = #"""
-            ~~~~~~~^
-            
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1163:20: error: static properties may only be declared on a type
-    private static let dislikeJS = #"""
-            ~~~~~~~^
-            
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1170:20: error: static properties may only be declared on a type
-    private static let favJS = #"""
-            ~~~~~~~^
-            
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1185:20: error: static properties may only be declared on a type
-    private static let quietPageJS = #"""
-            ~~~~~~~^
-            
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1198:20: error: static properties may only be declared on a type
-    private static let loginJS = #"""
-            ~~~~~~~^
-            
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1203:12: error: static properties may only be declared on a type
-    static let requestJS = #"""
-    ~~~~~~~^
-    
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1392:20: error: static properties may only be declared on a type
-    private static let tabFeedJS = #"""
-            ~~~~~~~^
-            
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1457:20: error: static properties may only be declared on a type
-    private static let watchJS = #"""
-            ~~~~~~~^
-            
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1470:20: error: static properties may only be declared on a type
-    private static let commentJS = #"""
-            ~~~~~~~^
-            
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1503:1: error: extraneous '}' at top level
-}
-^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:435:5: error: unexpected '}' in conditional compilation block
-    }
-    ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:477:24: error: static methods may only be declared on a type
-    nonisolated static func isKickDecision(_ data: Data) -> Bool {
-                ~~~~~~~^
-                
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:486:5: error: attribute 'private' can only be used in a non-local scope
-    private func sendViaPage(_ cmd: Cmd, _ payload: Data, identity: (token: String, deviceID: String)?) async throws -> DYPB.Fields {
-    ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:508:5: error: attribute 'private' can only be used in a non-local scope
-    private func call(_ cmd: Cmd, _ payload: Data, identity: (token: String, deviceID: String)? = nil, retried: Bool = false) async throws -> DYPB.Fields {
-    ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:550:17: error: attribute 'private' can only be used in a non-local scope
-    nonisolated private static func conversation(_ raw: Data) -> DYIMConversation? {
+2026-12-29 13:22:34.577 xcodebuild[1493:7993] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge+Lists.swift:203:32: error: cannot find 'DYLoginState' in scope
+            let logged = await DYLoginState.hasSession()
+                               ^~~~~~~~~~~~
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge+Lists.swift:404:26: error: cannot find type 'DYCommentNeedsVerify' in scope
+        } catch let v as DYCommentNeedsVerify {
+                         ^~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge+Lists.swift:412:28: error: cannot find type 'DYCommentNeedsVerify' in scope
+                } catch is DYCommentNeedsVerify {
+                           ^~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge+Lists.swift:474:19: error: cannot find 'DYCommentNeedsVerify' in scope
+            throw DYCommentNeedsVerify(decision: decision)
+                  ^~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge+Search.swift:87:20: error: cannot find 'DYLoginState' in scope
+        if !(await DYLoginState.hasSession()) {
+                   ^~~~~~~~~~~~
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:801:13: warning: initialization of immutable value 'd' was never used; consider replacing with assignment to '_' or removing it
+        let d = try? await call(Self.watchJS, args: [
+        ~~~~^
+        _
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/FollowLiveLogic.swift:210:17: error: 'DYFollowMetadataCache' initializer is inaccessible due to 'private' protection level
+        cache = DYFollowMetadataCache(ttl: ttl)
                 ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:550:32: error: static methods may only be declared on a type
-    nonisolated private static func conversation(_ raw: Data) -> DYIMConversation? {
-                        ~~~~~~~^
-                        
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:574:24: error: static methods may only be declared on a type
-    nonisolated static func message(_ raw: Data) -> DYIMMessage? {
-                ~~~~~~~^
-                
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:588:24: error: static methods may only be declared on a type
-    nonisolated static func map(_ values: [DYPB.Value]?) -> [String: String] {
-                ~~~~~~~^
-                
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:672:5: error: attribute 'private' can only be used in a non-local scope
-    private var userCache: [String: DYIMUser] = [:]
-    ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:673:5: error: attribute 'private' can only be used in a non-local scope
-    private var userCacheLoaded = false
-    ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:675:5: error: attribute 'private' can only be used in a non-local scope
-    private var followFresh = Set<String>()
-    ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:676:5: error: attribute 'private' can only be used in a non-local scope
-    private static var userCacheURL: URL {
-    ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:676:20: error: static properties may only be declared on a type
-    private static var userCacheURL: URL {
-            ~~~~~~~^
-            
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:683:5: error: attribute 'private' can only be used in a non-local scope
-    private func loadUserCache() {
-    ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:690:5: error: attribute 'private' can only be used in a non-local scope
-    private func saveUserCache() {
-    ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:723:5: error: attribute 'private' can only be used in a non-local scope
-    private func refresh(_ c: DYIMConversation) async throws -> DYIMConversation {
-    ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:804:5: error: attribute 'private' can only be used in a non-local scope
-    private func writeViaPage(_ cmd: Cmd, _ payload: Data) async throws -> DYPB.Fields {
-    ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:866:24: error: static methods may only be declared on a type
-    nonisolated static func count(_ v: UInt64) -> Int {
-                ~~~~~~~^
-                
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:906:1: error: expected '}' in class
-
-^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:323:24: note: to match this opening '{'
-final class DYNativeIM {
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/FollowLiveLogic.swift:178:8: note: 'init(ttl:storedAt:items:)' declared here
+struct DYFollowMetadataCache {
+       ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:733:28: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            defer { e.lock.lock(); e.pumping = false; e.lock.unlock() }
+                           ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:733:62: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            defer { e.lock.lock(); e.pumping = false; e.lock.unlock() }
+                                                             ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:740:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.lock()
                        ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:341:1: error: Unexpected tokens in '#if' body
-final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
-^ (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:343:1: error: Unexpected tokens in '#if' body
-final class DouyinBridge: NSObject, ObservableObject {
-^ (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:383:20: error: Static methods may only be declared on a type
-    private static func attach(_ w: WKWebView) {
-            ~~~~~~~^
-             (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:411:30: error: Initializers may only be declared within a type
-    override convenience init() {
-                             ^ (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:416:17: error: Static properties may only be declared on a type
-    static weak var primary: DouyinBridge?
-    ~~~~~~~     ^
-     (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:418:9: error: Initializers may only be declared within a type
-    init(startURL: URL) {
-        ^ (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:424:20: error: Static methods may only be declared on a type
-    private static func makeWeb() -> WKWebView {
-            ~~~~~~~^
-             (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:501:12: error: Static properties may only be declared on a type
-    static let beatWatchJS = #"""
-    ~~~~~~~^
-     (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:514:12: error: Static properties may only be declared on a type
-    static let signSecsKey = "douduo_sign_secs_v1"
-    ~~~~~~~^
-     (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:555:20: error: Static properties may only be declared on a type
-    private static let hookStateJS = #"""
-            ~~~~~~~^
-             (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:793:12: error: Static properties may only be declared on a type
-    static let installTime: Int = {
-    ~~~~~~~^
-     (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:813:12: error: Static properties may only be declared on a type
-    static var composerNoMediaJS: String { noMediaJS }
-    ~~~~~~~^
-     (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:815:12: error: Static properties may only be declared on a type
-    static let noMediaJS = """
-    ~~~~~~~^
-     (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:900:20: error: Static methods may only be declared on a type
-    private static func interpret(_ r: DYActionResp) -> DYActionResult {
-            ~~~~~~~^
-             (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1076:20: error: Static methods may only be declared on a type
-    private static func elapsed(since started: TimeInterval) -> String {
-            ~~~~~~~^
-             (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1102:20: error: Static properties may only be declared on a type
-    private static let zoneJS = #"""
-            ~~~~~~~^
-             (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1122:20: error: Static properties may only be declared on a type
-    private static let liveJS = #"""
-            ~~~~~~~^
-             (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1142:20: error: Static properties may only be declared on a type
-    private static let diggJS = #"""
-            ~~~~~~~^
-             (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1163:20: error: Static properties may only be declared on a type
-    private static let dislikeJS = #"""
-            ~~~~~~~^
-             (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1170:20: error: Static properties may only be declared on a type
-    private static let favJS = #"""
-            ~~~~~~~^
-             (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1185:20: error: Static properties may only be declared on a type
-    private static let quietPageJS = #"""
-            ~~~~~~~^
-             (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1198:20: error: Static properties may only be declared on a type
-    private static let loginJS = #"""
-            ~~~~~~~^
-             (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1203:12: error: Static properties may only be declared on a type
-    static let requestJS = #"""
-    ~~~~~~~^
-     (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1392:20: error: Static properties may only be declared on a type
-    private static let tabFeedJS = #"""
-            ~~~~~~~^
-             (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1457:20: error: Static properties may only be declared on a type
-    private static let watchJS = #"""
-            ~~~~~~~^
-             (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1470:20: error: Static properties may only be declared on a type
-    private static let commentJS = #"""
-            ~~~~~~~^
-             (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:1503:1: error: Extraneous '}' at top level
-}
-^ (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:435:5: error: Unexpected '}' in conditional compilation block
-    }
-    ^ (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:477:24: error: Static methods may only be declared on a type
-    nonisolated static func isKickDecision(_ data: Data) -> Bool {
-                ~~~~~~~^
-                 (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:486:5: error: Attribute 'private' can only be used in a non-local scope
-    private func sendViaPage(_ cmd: Cmd, _ payload: Data, identity: (token: String, deviceID: String)?) async throws -> DYPB.Fields {
-    ^ (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:508:5: error: Attribute 'private' can only be used in a non-local scope
-    private func call(_ cmd: Cmd, _ payload: Data, identity: (token: String, deviceID: String)? = nil, retried: Bool = false) async throws -> DYPB.Fields {
-    ^ (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:550:17: error: Attribute 'private' can only be used in a non-local scope
-    nonisolated private static func conversation(_ raw: Data) -> DYIMConversation? {
-                ^ (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:550:32: error: Static methods may only be declared on a type
-    nonisolated private static func conversation(_ raw: Data) -> DYIMConversation? {
-                        ~~~~~~~^
-                         (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:574:24: error: Static methods may only be declared on a type
-    nonisolated static func message(_ raw: Data) -> DYIMMessage? {
-                ~~~~~~~^
-                 (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:588:24: error: Static methods may only be declared on a type
-    nonisolated static func map(_ values: [DYPB.Value]?) -> [String: String] {
-                ~~~~~~~^
-                 (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:672:5: error: Attribute 'private' can only be used in a non-local scope
-    private var userCache: [String: DYIMUser] = [:]
-    ^ (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:673:5: error: Attribute 'private' can only be used in a non-local scope
-    private var userCacheLoaded = false
-    ^ (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:675:5: error: Attribute 'private' can only be used in a non-local scope
-    private var followFresh = Set<String>()
-    ^ (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:676:5: error: Attribute 'private' can only be used in a non-local scope
-    private static var userCacheURL: URL {
-    ^ (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:676:20: error: Static properties may only be declared on a type
-    private static var userCacheURL: URL {
-            ~~~~~~~^
-             (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:683:5: error: Attribute 'private' can only be used in a non-local scope
-    private func loadUserCache() {
-    ^ (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:690:5: error: Attribute 'private' can only be used in a non-local scope
-    private func saveUserCache() {
-    ^ (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:723:5: error: Attribute 'private' can only be used in a non-local scope
-    private func refresh(_ c: DYIMConversation) async throws -> DYIMConversation {
-    ^ (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:804:5: error: Attribute 'private' can only be used in a non-local scope
-    private func writeViaPage(_ cmd: Cmd, _ payload: Data) async throws -> DYPB.Fields {
-    ^ (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:866:24: error: Static methods may only be declared on a type
-    nonisolated static func count(_ v: UInt64) -> Int {
-                ~~~~~~~^
-                 (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:906:1: error: Expected '}' in class
-
-^ (in target 'AweCore' from project 'AweCore')
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:323:24: note: To match this opening '{'
-final class DYNativeIM {
-                       ^ (in target 'AweCore' from project 'AweCore')
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:741:78: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                guard let total = e.total, let shape = e.shape else { e.lock.unlock(); return }
+                                                                             ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:759:24: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.unlock()
+                       ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:766:28: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                    e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock()
+                           ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:766:81: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                    e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock()
+                                                                                ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:770:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock()
+                       ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:770:77: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock()
+                                                                            ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:782:20: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            e.lock.lock()
+                   ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:783:53: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            guard let total = e.total else { e.lock.unlock(); return false }
+                                                    ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:784:36: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            if e.complete { e.lock.unlock(); return true }
+                                   ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:792:20: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            e.lock.unlock()
+                   ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:794:28: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            defer { e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock() }
+                           ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:794:81: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            defer { e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock() }
+                                                                                ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:809:20: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            e.lock.lock()
+                   ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:810:53: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            guard let total = e.total else { e.lock.unlock(); return }
+                                                    ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:813:39: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            if need >= limit { e.lock.unlock(); return }
+                                      ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:819:20: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            e.lock.unlock()
+                   ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:822:28: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            defer { e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock() }
+                           ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:822:81: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            defer { e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock() }
+                                                                                ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:833:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            self?.lock.lock(); self?.tasks[key] = nil; self?.lock.unlock()
+                       ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:833:67: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            self?.lock.lock(); self?.tasks[key] = nil; self?.lock.unlock()
+                                                                  ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:903:20: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            e.lock.lock(); let shape = e.shape; e.lock.unlock()
+                   ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:903:56: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            e.lock.lock(); let shape = e.shape; e.lock.unlock()
+                                                       ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:906:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.lock(); e.windows = Array((e.windows + [DYStreamPlan.jumpWindow(from: cursor, shape: shape)]).suffix(4)); e.lock.unlock()
+                       ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:906:137: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.lock(); e.windows = Array((e.windows + [DYStreamPlan.jumpWindow(from: cursor, shape: shape)]).suffix(4)); e.lock.unlock()
+                                                                                                                                        ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:926:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.lock()
+                       ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:928:24: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.unlock()
+                       ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:931:28: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                    e.lock.lock(); let d = e.read(cursor, n); e.lock.unlock()
+                           ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:931:70: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                    e.lock.lock(); let d = e.read(cursor, n); e.lock.unlock()
+                                                                     ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:948:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.lock()
+                       ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:950:28: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                    e.lock.unlock()
+                           ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:986:24: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.unlock()
+                       ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:990:28: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                    e.lock.lock()
+                           ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:992:28: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                    e.lock.unlock()
+                           ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:999:32: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                        e.lock.lock(); e.windows = Array((e.windows + [DYStreamPlan.jumpWindow(from: cursor, shape: shape)]).suffix(4)); e.lock.unlock()
+                               ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:999:145: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                        e.lock.lock(); e.windows = Array((e.windows + [DYStreamPlan.jumpWindow(from: cursor, shape: shape)]).suffix(4)); e.lock.unlock()
+                                                                                                                                                ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1024:32: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                defer { e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock() }
+                               ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1024:85: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                defer { e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock() }
+                                                                                    ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1059:16: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+        e.lock.lock()
+               ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1060:36: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+        if e.total != nil { e.lock.unlock(); return }
+                                   ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1066:16: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+        e.lock.unlock()
+               ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1068:20: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            e.lock.lock(); if e.infoTask == t { e.infoTask = nil }; e.lock.unlock()
+                   ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1068:76: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            e.lock.lock(); if e.infoTask == t { e.infoTask = nil }; e.lock.unlock()
+                                                                           ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1100:16: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+        e.lock.lock()
+               ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1106:16: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+        e.lock.unlock()
+               ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1138:54: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                    if target == e.resolved { e.lock.lock(); e.resolved = nil; e.lock.unlock() }
+                                                     ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1138:87: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                    if target == e.resolved { e.lock.lock(); e.resolved = nil; e.lock.unlock() }
+                                                                                      ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1151:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.lock()
+                       ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1155:24: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.unlock()
+                       ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1175:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.lock(); e.saveMeta(); e.closeWriter(); e.lock.unlock()
+                       ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1175:70: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.lock(); e.saveMeta(); e.closeWriter(); e.lock.unlock()
+                                                                     ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1179:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.lock(); e.saveMeta(); e.closeWriter(); e.lock.unlock()
+                       ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1179:70: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.lock(); e.saveMeta(); e.closeWriter(); e.lock.unlock()
+                                                                     ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1184:50: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                if target == e.resolved { e.lock.lock(); e.resolved = nil; e.lock.unlock() }
+                                                 ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1184:83: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                if target == e.resolved { e.lock.lock(); e.resolved = nil; e.lock.unlock() }
+                                                                                  ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:359:31: warning: 'main' was deprecated in tvOS 26.0: Use a UIScreen instance found through context instead (i.e, view.window.windowScene.screen), or for properties like UIScreen.scale with trait equivalents, use a traitCollection found through context.
+        let screen = UIScreen.main.bounds.size
+                              ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Net/AppFeed.swift:41:57: warning: main actor-isolated static property 'requestJS' cannot be accessed from outside of the actor; this is an error in the Swift 6 language mode
+        let script = "(function (raw) {" + DouyinBridge.requestJS + "\n" + body + "})"
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                     await 
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Net/DYNativeJS.swift:190:88: error: type 'DouyinBridge' has no member 'primary'
+            guard let tg = await DYSigning.headers(path: comps.path, web: DouyinBridge.primary?.web) else {
+                                                                          ~~~~~~~~~~~~ ^~~~~~~
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Messages.swift:494:98: error: cannot find type 'DYChatPage' in scope
+    private func push(_ content: String, type: Int, _ send: @escaping (String, String?) async -> DYChatPage.Outcome) -> String {
+                                                                                                 ^~~~~~~~~~
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Messages.swift:494:61: error: '@escaping' only applies to function types
+    private func push(_ content: String, type: Int, _ send: @escaping (String, String?) async -> DYChatPage.Outcome) -> String {
+                                                            ^~~~~~~~~~
+                                                            
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Messages.swift:271:27: error: cannot find 'DYSharePage' in scope
+                try await DYSharePage.send(post.raw.webURL, to: c.recipient, note: note.trimmingCharacters(in: .whitespacesAndNewlines))
+                          ^~~~~~~~~~~
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Messages.swift:370:9: error: cannot find 'DYChatPage' in scope
+        DYChatPage.rest()
+        ^~~~~~~~~~
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Messages.swift:455:77: error: cannot find 'DYChatPage' in scope
+    public func composeBegan() { if AweClient.shared.session == .signedIn { DYChatPage.warm() } }
+                                                                            ^~~~~~~~~~
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Messages.swift:461:40: error: cannot find 'DYChatPage' in scope
+        push(content, type: 7) { await DYChatPage.send(text, conversation: $0, peer: $1) }
+                                       ^~~~~~~~~~
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Messages.swift:466:60: error: cannot find 'DYChatPage' in scope
+        let id = push("{}", type: Self.localImage) { await DYChatPage.send(image: data, conversation: $0, peer: $1) }
+                                                           ^~~~~~~~~~
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift:298:37: warning: capture of 's' with non-Sendable type 'PlayerPool.Slot?' in a '@Sendable' closure
+                guard let self, let s, s.postID == self.currentID, !s.leads else { return }
+                                    ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift:38:25: note: class 'Slot' does not conform to the 'Sendable' protocol
+    private final class Slot {
+                        ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Resume.swift:22:54: warning: main actor-isolated static property 'file' can not be referenced from a Sendable closure
+            try? JSONEncoder().encode(all).write(to: file, options: .atomic)
+                                                     ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Resume.swift:7:24: note: static property declared here
+    private static let file = URL.applicationSupportDirectory.appending(path: "seen.json")
+                       ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Support/Diagnostics.swift:13:5: warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type 'DateFormatter', consider removing it
+    nonisolated(unsafe) private static let clock: DateFormatter = {
+    ^~~~~~~~~~~~~~~~~~~~
+    
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Support/Diagnostics.swift:50:5: warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type '[(NSRegularExpression, String)]', consider removing it
+    nonisolated(unsafe) private static let secrets: [(NSRegularExpression, String)] = [
+    ^~~~~~~~~~~~~~~~~~~~
+    
+Failed frontend command:
+/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -c /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/DerivedSources/resource_bundle_accessor.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge+CommentImage.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge+Lists.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge+Manage.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge+More.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge+Search.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/FollowLiveLogic.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Danmaku/DYDanmakuClock.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Danmaku/DanmakuView.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Live/DYLiveIM.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Live/DYLiveScripts.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Login/DYLoginPage.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Login/DYLogout.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Login/DYLogoutBlock.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Login/DYNativeLogin.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Login/DYPassport.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Login/DYPassportVerify.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Login/DYTrustLogin.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Login/SessionKeeper.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/AudioSession.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYLiveFLV.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamPlan.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DouyinVideoCache.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/MP4AudioMap.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/SoundTrack.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYChatPage.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYHiddenPage.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYSharePage.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYStreak.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYWebScripts.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Net/AppFeed.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Net/DYDtrait.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Net/DYGuest.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Net/DYImageXUploader.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Net/DYNativeAPI.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Net/DYNativeJS.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Net/DYNativeSign.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Net/DYTicketGuard.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Net/FallFeed.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Area.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/AweClient.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Danmaku.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/DebugInbox.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Emoticons.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Images.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/LiveChat.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/LivePlayer.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/LoginSession.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Messages.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Models.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Places.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Resume.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/SearchHistory.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/SlideShow.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/TVLoginSession.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Region/DYPublicationRegion.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Region/DYPublicationRegionClient.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Support/DYCommentTiming.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Support/Diagnostics.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Support/EmoticonPack.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Support/PlatformCompat.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Support/Support.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Support/TVStubs.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Support/Vault.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Support/Zip.swift -supplementary-output-file-map /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/supplementaryOutputs-1 -emit-localized-strings -emit-localized-strings-path /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64 -target arm64-apple-tvos26.0 -module-can-import-version PhotosUI 853.0.101 853.0.101 -module-can-import-version UIKit 9126.5.5 9126.5.5 -load-resolved-plugin /Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/usr/lib/swift/host/plugins/libFoundationMacros.dylib\#/Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/usr/bin/swift-plugin-server\#FoundationMacros -load-resolved-plugin /Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/usr/lib/swift/host/plugins/libObservationMacros.dylib\#/Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/usr/bin/swift-plugin-server\#ObservationMacros -load-resolved-plugin /Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/usr/lib/swift/host/plugins/libPreviewsMacros.dylib\#/Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/usr/bin/swift-plugin-server\#PreviewsMacros -load-resolved-plugin /Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/usr/lib/swift/host/plugins/libSwiftMacros.dylib\#/Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/usr/bin/swift-plugin-server\#SwiftMacros -load-resolved-plugin /Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/usr/lib/swift/host/plugins/libSwiftUIMacros.dylib\#/Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/usr/bin/swift-plugin-server\#SwiftUIMacros -disable-implicit-swift-modules -Xcc -fno-implicit-modules -Xcc -fno-implicit-module-maps -explicit-swift-module-map-file /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/AweCore-dependencies-1.json -debug-module-path /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/AweCore.swiftmodule -Xllvm -aarch64-use-tbi -enable-objc-interop -stack-check -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS26.5.sdk -I /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Products/Release-appletvos -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/usr/lib -F /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Products/Release-appletvos -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS26.5.sdk/Developer/Library/Frameworks -no-color-diagnostics -Xcc -fno-color-diagnostics -g -debug-info-format\=dwarf -dwarf-version\=5 -module-cache-path /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -swift-version 5 -O -D SWIFT_PACKAGE -D SWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE -D Xcode -serialize-debugging-options -const-gather-protocols-file /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/AweCore_const_extract_protocols.json -enable-experimental-feature DebugDescriptionMacro -empty-abi-descriptor -validate-clang-modules-once -clang-build-session-file /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.noindex/Session.modulevalidation -Xcc -working-directory -Xcc /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Awe.xcodeproj -file-compilation-dir /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Awe.xcodeproj -Xcc -ivfsstatcache -Xcc /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/SDKStatCaches.noindex/appletvos26.5-23L470-688ef53f1462e2c8f657fdc38a81448f49b6f683f7fac10796348a723a0a8627.sdkstatcache -Xcc -I/Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/swift-overrides.hmap -Xcc -I/Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Products/Release-appletvos/include -Xcc -I/Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/DerivedSources -Xcc -DSWIFT_PACKAGE -no-auto-bridging-header-chaining -module-name AweCore -package-name awecore -frontend-parseable-output -disable-clang-spi -clang-target arm64-apple-tvos26.5 -target-sdk-version 26.5 -target-sdk-name appletvos26.5 -in-process-plugin-server-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/libSwiftInProcPluginServer.dylib -enable-default-cmo -num-threads 3 -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/resource_bundle_accessor.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DouyinBridge+CommentImage.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DouyinBridge+Lists.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DouyinBridge+Manage.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DouyinBridge+More.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DouyinBridge+Search.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DouyinBridge.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/FollowLiveLogic.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYDanmakuClock.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DanmakuView.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYLiveIM.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYLiveScripts.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYLoginPage.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYLogout.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYLogoutBlock.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYNativeLogin.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYPassport.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYPassportVerify.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYTrustLogin.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/SessionKeeper.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/AudioSession.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYLiveFLV.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYStreamCache.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYStreamPlan.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DouyinVideoCache.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/MP4AudioMap.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/SoundTrack.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYChatPage.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYHiddenPage.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYNativeIM.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYSharePage.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYStreak.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYWebScripts.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/AppFeed.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYDtrait.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYGuest.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYImageXUploader.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYNativeAPI.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYNativeJS.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYNativeSign.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYTicketGuard.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/FallFeed.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/Area.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/AweClient.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/Danmaku.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DebugInbox.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/Emoticons.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/Images.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/LiveChat.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/LivePlayer.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/LoginSession.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/Messages.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/Models.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/Places.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/PlayerPool.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/Resume.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/SearchHistory.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/SlideShow.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/TVLoginSession.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYPublicationRegion.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYPublicationRegionClient.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYCommentTiming.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/Diagnostics.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/EmoticonPack.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/PlatformCompat.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/Support.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/TVStubs.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/Vault.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/Zip.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/resource_bundle_accessor.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DouyinBridge+CommentImage.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DouyinBridge+Lists.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DouyinBridge+Manage.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DouyinBridge+More.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DouyinBridge+Search.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DouyinBridge.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/FollowLiveLogic.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYDanmakuClock.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DanmakuView.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYLiveIM.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYLiveScripts.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYLoginPage.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYLogout.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYLogoutBlock.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYNativeLogin.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYPassport.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYPassportVerify.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYTrustLogin.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/SessionKeeper.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/AudioSession.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYLiveFLV.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYStreamCache.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYStreamPlan.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DouyinVideoCache.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/MP4AudioMap.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/SoundTrack.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYChatPage.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYHiddenPage.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYNativeIM.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYSharePage.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYStreak.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYWebScripts.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/AppFeed.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYDtrait.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYGuest.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYImageXUploader.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYNativeAPI.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYNativeJS.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYNativeSign.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYTicketGuard.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/FallFeed.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/Area.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/AweClient.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/Danmaku.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DebugInbox.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/Emoticons.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/Images.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/LiveChat.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/LivePlayer.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/LoginSession.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/Messages.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/Models.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/Places.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/PlayerPool.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/Resume.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/SearchHistory.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/SlideShow.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/TVLoginSession.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYPublicationRegion.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYPublicationRegionClient.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/DYCommentTiming.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/Diagnostics.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/EmoticonPack.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/PlatformCompat.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/Support.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/TVStubs.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/Vault.o -index-unit-output-path /AweCore.build/Release-appletvos/AweCore.build/Objects-normal/arm64/Zip.o
 ** BUILD FAILED **
 
