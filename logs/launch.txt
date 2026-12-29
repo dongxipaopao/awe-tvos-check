@@ -1,5 +1,4 @@
-An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=4):
-Simulator device failed to launch com.huami.awetv.
-Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=4):
-	The request to open "com.huami.awetv" failed.
+com.huami.awetv: 7064
 --- launch state ---
+7064	0	UIKitApplication:com.huami.awetv[daf5][rb-legacy]
+7064	0	UIKitApplication:com.huami.awetv[daf5][rb-legacy]
