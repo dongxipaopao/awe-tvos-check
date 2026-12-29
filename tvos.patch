@@ -1,0 +1,1965 @@
+diff --git a/AweTV/TVApp.swift b/AweTV/TVApp.swift
+new file mode 100644
+index 0000000..cf39f87
+--- /dev/null
++++ b/AweTV/TVApp.swift
+@@ -0,0 +1,16 @@
++// SPDX-License-Identifier: GPL-3.0-only
++import AweCore
++import SwiftUI
++
++@main
++struct AweTVApp: App {
++    @State private var model = TVModel()
++
++    var body: some Scene {
++        WindowGroup {
++            TVRootView()
++                .environment(model)
++                .preferredColorScheme(.dark)
++        }
++    }
++}
+diff --git a/AweTV/TVCommentsPanel.swift b/AweTV/TVCommentsPanel.swift
+new file mode 100644
+index 0000000..b88b2ca
+--- /dev/null
++++ b/AweTV/TVCommentsPanel.swift
+@@ -0,0 +1,121 @@
++// SPDX-License-Identifier: GPL-3.0-only
++import AweCore
++import SwiftUI
++
++/// 评论面板：右侧一栏，遥控器上下浏览。
++struct TVCommentsPanel: View {
++    let post: Post
++    let onClose: () -> Void
++
++    @State private var items: [Comment] = []
++    @State private var total = 0
++    @State private var cursor: String?
++    @State private var loading = false
++    @State private var errorText: String?
++
++    var body: some View {
++        VStack(alignment: .leading, spacing: 20) {
++            HStack(spacing: 16) {
++                Text("评论")
++                    .font(.system(size: 32, weight: .bold))
++                Text(TVFormat.count(total))
++                    .font(.system(size: 22))
++                    .foregroundStyle(TVPalette.dim)
++                Spacer()
++                Button {
++                    onClose()
++                } label: {
++                    Image(systemName: "xmark")
++                        .font(.system(size: 22, weight: .bold))
++                        .padding(12)
++                }
++                .buttonStyle(.plain)
++            }
++
++            if loading, items.isEmpty {
++                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
++            } else if let errorText, items.isEmpty {
++                VStack(spacing: 18) {
++                    Text(errorText).font(.system(size: 20)).foregroundStyle(TVPalette.dim)
++                    Button("重新加载") { Task { await load(reset: true) } }.buttonStyle(TVPillStyle())
++                }
++                .frame(maxWidth: .infinity, maxHeight: .infinity)
++            } else if items.isEmpty {
++                Text("还没有评论").font(.system(size: 22)).foregroundStyle(TVPalette.dim)
++                    .frame(maxWidth: .infinity, maxHeight: .infinity)
++            } else {
++                ScrollView {
++                    LazyVStack(alignment: .leading, spacing: 26) {
++                        ForEach(items) { comment in
++                            row(comment)
++                        }
++                        if cursor != nil {
++                            Button("加载更多") { Task { await load(reset: false) } }
++                                .buttonStyle(TVPillStyle())
++                                .padding(.vertical, 10)
++                        }
++                    }
++                    .padding(.trailing, 12)
++                }
++            }
++        }
++        .padding(.horizontal, 40)
++        .padding(.vertical, 44)
++        .frame(maxHeight: .infinity, alignment: .top)
++        .background(.ultraThinMaterial)
++        .task { await load(reset: true) }
++    }
++
++    private func row(_ comment: Comment) -> some View {
++        HStack(alignment: .top, spacing: 16) {
++            TVRemoteImage(url: comment.author.avatar)
++                .frame(width: 54, height: 54)
++                .clipShape(Circle())
++            VStack(alignment: .leading, spacing: 8) {
++                HStack(spacing: 10) {
++                    Text(comment.author.name)
++                        .font(.system(size: 19, weight: .semibold))
++                        .foregroundStyle(TVPalette.dim)
++                    Text(TVFormat.ago(comment.date))
++                        .font(.system(size: 16))
++                        .foregroundStyle(TVPalette.dim.opacity(0.7))
++                }
++                Text(comment.text)
++                    .font(.system(size: 22))
++                    .fixedSize(horizontal: false, vertical: true)
++                HStack(spacing: 16) {
++                    Label(TVFormat.count(comment.likes), systemImage: "heart")
++                    if comment.replyCount > 0 {
++                        Label("\(comment.replyCount) 条回复", systemImage: "bubble.left")
++                    }
++                    if let place = comment.place {
++                        Text(place)
++                    }
++                }
++                .font(.system(size: 16))
++                .foregroundStyle(TVPalette.dim.opacity(0.8))
++            }
++            Spacer(minLength: 0)
++        }
++    }
++
++    private func load(reset: Bool) async {
++        if loading { return }
++        loading = true
++        defer { loading = false }
++        do {
++            let result = try await AweClient.shared.comments(post, reset ? nil : cursor)
++            if reset {
++                items = result.page.items
++            } else {
++                let known = Set(items.map(\.id))
++                items += result.page.items.filter { !known.contains($0.id) }
++            }
++            total = result.total
++            cursor = result.page.next
++            errorText = nil
++        } catch {
++            errorText = TVModel.text(error)
++        }
++    }
++}
+diff --git a/AweTV/TVLive.swift b/AweTV/TVLive.swift
+new file mode 100644
+index 0000000..64b97d1
+--- /dev/null
++++ b/AweTV/TVLive.swift
+@@ -0,0 +1,136 @@
++// SPDX-License-Identifier: GPL-3.0-only
++import AVFoundation
++import AweCore
++import SwiftUI
++
++/// 选城市（同城流用）。
++struct TVCityPicker: View {
++    let current: City?
++    let onPick: (City) -> Void
++    let onClose: () -> Void
++
++    var body: some View {
++        ZStack {
++            Color.black.opacity(0.8).ignoresSafeArea()
++            VStack(alignment: .leading, spacing: 24) {
++                HStack {
++                    Text("选择城市")
++                        .font(.system(size: 34, weight: .bold))
++                    Spacer()
++                    Button("关闭") { onClose() }.buttonStyle(TVPillStyle())
++                }
++                ScrollView {
++                    LazyVGrid(columns: Array(repeating: GridItem(.fixed(220), spacing: 18), count: 6), spacing: 18) {
++                        ForEach(City.all) { city in
++                            Button {
++                                onPick(city)
++                            } label: {
++                                Text(city.name)
++                                    .font(.system(size: 22, weight: city.id == current?.id ? .bold : .regular))
++                                    .frame(maxWidth: .infinity, minHeight: 60)
++                            }
++                            .buttonStyle(TVPillStyle(active: city.id == current?.id))
++                        }
++                    }
++                    .padding(.vertical, 10)
++                }
++            }
++            .padding(48)
++            .frame(maxWidth: 1600, maxHeight: 880)
++            .background(RoundedRectangle(cornerRadius: 30, style: .continuous).fill(TVPalette.ink.opacity(0.97)))
++            .overlay(RoundedRectangle(cornerRadius: 30, style: .continuous).strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
++        }
++    }
++}
++
++/// 看直播：HLS 直接交给系统播放器；只有 FLV 的线路在 Apple TV 上先不支持，会说明原因。
++struct TVLiveScreen: View {
++    let room: LiveRoom
++    let onClose: () -> Void
++
++    @State private var resolved: LiveRoom?
++    @State private var errorText: String?
++    @State private var player = AVPlayer()
++
++    private var playing: LiveRoom { resolved ?? room }
++
++    var body: some View {
++        ZStack {
++            Color.black.ignoresSafeArea()
++
++            if let url = playing.streams.first {
++                LiveSurface(player: player).ignoresSafeArea()
++                VStack {
++                    HStack(alignment: .top) {
++                        VStack(alignment: .leading, spacing: 8) {
++                            Text(room.title).font(.system(size: 28, weight: .semibold)).lineLimit(2)
++                            Text("@" + room.owner.name + " · " + room.viewers + " 在看")
++                                .font(.system(size: 20))
++                                .foregroundStyle(TVPalette.dim)
++                        }
++                        Spacer()
++                        Button("关闭") { onClose() }.buttonStyle(TVPillStyle())
++                    }
++                    .padding(48)
++                    Spacer()
++                }
++            } else if let errorText {
++                VStack(spacing: 24) {
++                    Text(errorText)
++                        .font(.system(size: 24))
++                        .foregroundStyle(TVPalette.dim)
++                        .multilineTextAlignment(.center)
++                    Button("关闭") { onClose() }.buttonStyle(TVPillStyle())
++                }
++            } else {
++                ProgressView()
++            }
++        }
++        .task {
++            var live = room
++            if live.streams.isEmpty {
++                do { live = try await AweClient.shared.resolve(room) } catch {
++                    errorText = TVModel.text(error)
++                    return
++                }
++            }
++            resolved = live
++            guard let url = live.streams.first else {
++                errorText = "这场直播只有 FLV 线路，Apple TV 播放器暂时打不开。"
++                return
++            }
++            player.replaceCurrentItem(with: AVPlayerItem(url: url))
++            player.play()
++        }
++        .onDisappear { player.pause(); player.replaceCurrentItem(with: nil) }
++        .onExitCommand { onClose() }
++    }
++}
++
++private struct LiveSurface: UIViewRepresentable {
++    let player: AVPlayer
++
++    func makeUIView(context: Context) -> UIView {
++        let v = PlayerLayerView()
++        v.player = player
++        return v
++    }
++
++    func updateUIView(_ view: UIView, context: Context) {
++        (view as? PlayerLayerView)?.player = player
++    }
++
++    final class PlayerLayerView: UIView {
++        override class var layerClass: AnyClass { AVPlayerLayer.self }
++        var player: AVPlayer? {
++            get { (layer as? AVPlayerLayer)?.player }
++            set { (layer as? AVPlayerLayer)?.player = newValue }
++        }
++        override init(frame: CGRect) {
++            super.init(frame: frame)
++            (layer as? AVPlayerLayer)?.videoGravity = .resizeAspect
++            backgroundColor = .black
++        }
++        required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
++    }
++}
+diff --git a/AweTV/TVLoginView.swift b/AweTV/TVLoginView.swift
+new file mode 100644
+index 0000000..8da500e
+--- /dev/null
++++ b/AweTV/TVLoginView.swift
+@@ -0,0 +1,113 @@
++// SPDX-License-Identifier: GPL-3.0-only
++import AweCore
++import SwiftUI
++import UIKit
++
++/// Apple TV 上的登录：电视上出二维码，手机抖音扫一扫。抖音要求短信二次验证时在这里输入验证码。
++struct TVLoginView: View {
++    let onClose: () -> Void
++
++    @StateObject private var login = TVLoginSession.shared
++    @State private var code = ""
++    @State private var started = false
++
++    var body: some View {
++        ZStack {
++            Color.black.opacity(0.75).ignoresSafeArea()
++
++            HStack(spacing: 54) {
++                qrBox
++
++                VStack(alignment: .leading, spacing: 20) {
++                    Text("登录抖音")
++                        .font(.system(size: 40, weight: .bold))
++
++                    Text(status)
++                        .font(.system(size: 24))
++                        .foregroundStyle(TVPalette.dim)
++                        .fixedSize(horizontal: false, vertical: true)
++                        .frame(maxWidth: 520, alignment: .leading)
++
++                    if case .mfa = login.phase {
++                        TextField("短信验证码", text: $code)
++                            .textFieldStyle(.plain)
++                            .font(.system(size: 26, design: .monospaced))
++                            .padding(16)
++                            .background(RoundedRectangle(cornerRadius: 14).fill(Color.white.opacity(0.12)))
++                            .frame(width: 360)
++                        HStack(spacing: 16) {
++                            Button("提交验证码") { login.submitMfaCode(code) }
++                                .buttonStyle(TVPillStyle())
++                            Button(login.countdown > 0 ? "\(login.countdown) 秒后重发" : "重新发送") {
++                                login.sendMfaCode()
++                            }
++                            .buttonStyle(TVPillStyle())
++                            .disabled(login.countdown > 0)
++                        }
++                    }
++
++                    HStack(spacing: 16) {
++                        Button("换一张码") { login.refresh() }
++                            .buttonStyle(TVPillStyle())
++                        Button("关闭") { onClose() }
++                            .buttonStyle(TVPillStyle())
++                    }
++                    .padding(.top, 10)
++
++                    Text("扫码后请在手机上确认；电视端只保存登录状态，不上传任何内容。")
++                        .font(.system(size: 17))
++                        .foregroundStyle(TVPalette.dim.opacity(0.7))
++                        .frame(maxWidth: 520, alignment: .leading)
++                }
++                .frame(width: 540, alignment: .leading)
++            }
++            .padding(56)
++            .background(RoundedRectangle(cornerRadius: 34, style: .continuous).fill(TVPalette.ink.opacity(0.96)))
++            .overlay(RoundedRectangle(cornerRadius: 34, style: .continuous).strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
++        }
++        .task {
++            guard !started else { return }
++            started = true
++            login.start()
++        }
++        .onChange(of: login.isSignedIn) { _, signedIn in
++            if signedIn { onClose() }
++        }
++    }
++
++    private var qrBox: some View {
++        ZStack {
++            RoundedRectangle(cornerRadius: 26, style: .continuous)
++                .fill(Color.white)
++                .frame(width: 400, height: 400)
++
++            if let data = login.qr, let image = UIImage(data: data) {
++                Image(uiImage: image)
++                    .interpolation(.none)
++                    .resizable()
++                    .scaledToFit()
++                    .frame(width: 340, height: 340)
++            } else {
++                VStack(spacing: 16) {
++                    ProgressView()
++                    Text("正在获取二维码")
++                        .font(.system(size: 18))
++                        .foregroundStyle(.black.opacity(0.6))
++                }
++            }
++        }
++        .frame(width: 400, height: 400)
++    }
++
++    private var status: String {
++        switch login.phase {
++        case .idle: "准备中…"
++        case .loading: "正在获取二维码…"
++        case .waiting: "用手机抖音扫左边的码"
++        case .scanned: "已扫码，请在手机上确认"
++        case .mfa: login.mfaError.isEmpty ? (login.mfaHint.isEmpty ? "抖音要求短信验证，请输入收到的验证码" : login.mfaHint) : login.mfaError
++        case .done: "登录成功"
++        case .failed(let message): message
++        }
++    }
++}
+diff --git a/AweTV/TVModel.swift b/AweTV/TVModel.swift
+new file mode 100644
+index 0000000..d82061a
+--- /dev/null
++++ b/AweTV/TVModel.swift
+@@ -0,0 +1,122 @@
++// SPDX-License-Identifier: GPL-3.0-only
++import AweCore
++import Foundation
++import Observation
++
++/// Apple TV 上的数据状态：四条流（推荐 / 关注 / 同城 / 直播）共用一份。
++@MainActor
++@Observable
++final class TVModel {
++    enum Tab: String, CaseIterable, Identifiable {
++        case recommended = "推荐"
++        case following = "关注"
++        case nearby = "同城"
++        case live = "直播"
++        var id: String { rawValue }
++    }
++
++    enum Phase: Equatable {
++        case idle, loading, ready
++        case failed(String)
++    }
++
++    let client = AweClient.shared
++
++    var tab: Tab = .recommended
++    var posts: [Post] = []
++    var rooms: [LiveRoom] = []
++    var phase: Phase = .idle
++    var city: City? = City.all.first { $0.name == "深圳" } ?? City.all.first
++
++    private var cursor: String?
++    private var loaded = Set<String>()
++    private var loading = false
++
++    var isSignedIn: Bool { client.session == .signedIn }
++
++    // MARK: 拉取
++
++    func load(_ which: Tab? = nil, force: Bool = false) async {
++        let t = which ?? tab
++        if !force, loaded.contains(t.rawValue) { return }
++        if loading { return }
++        loading = true
++        defer { loading = false }
++        phase = .loading
++        do {
++            switch t {
++            case .recommended:
++                posts = try await client.recommended()
++                cursor = nil
++            case .following:
++                let page = try await client.following(nil)
++                posts = page.items
++                cursor = page.next
++            case .nearby:
++                guard let city else { throw TVError.message("还没有可选的城市") }
++                posts = try await client.nearby(city)
++                cursor = nil
++            case .live:
++                rooms = try await client.liveRooms(reset: true)
++            }
++            loaded.insert(t.rawValue)
++            phase = .ready
++        } catch {
++            phase = .failed(Self.text(error))
++        }
++    }
++
++    func loadMore() async {
++        guard tab == .following, let cursor, !loading else { return }
++        loading = true
++        defer { loading = false }
++        if let page = try? await client.following(cursor) {
++            let known = Set(posts.map(\.id))
++            posts += page.items.filter { !known.contains($0.id) }
++            self.cursor = page.next
++        }
++    }
++
++    func reload() async {
++        loaded.removeAll()
++        await load(force: true)
++    }
++
++    // MARK: 互动
++
++    func toggleLike(_ post: Post) async {
++        let on = !post.isLiked
++        if let i = posts.firstIndex(where: { $0.id == post.id }) { posts[i] = posts[i] }
++        _ = try? await client.setLiked(post, on)
++    }
++
++    func toggleCollect(_ post: Post) async {
++        _ = try? await client.setCollected(post, !post.isCollected)
++    }
++
++    func toggleFollow(_ author: Author) async {
++        _ = try? await client.setFollowed(author, !author.isFollowed)
++    }
++
++    // MARK: 登录
++
++    func signOut() async {
++        try? await client.signOut()
++        loaded.removeAll()
++        phase = .idle
++    }
++
++    static func text(_ error: Error) -> String {
++        if let e = error as? LocalizedError, let d = e.errorDescription { return d }
++        return (error as NSError).localizedDescription
++    }
++}
++
++enum TVError: LocalizedError {
++    case message(String)
++    var errorDescription: String? {
++        switch self {
++        case .message(let m): m
++        }
++    }
++}
+diff --git a/AweTV/TVPlayerScreen.swift b/AweTV/TVPlayerScreen.swift
+new file mode 100644
+index 0000000..bf23c94
+--- /dev/null
++++ b/AweTV/TVPlayerScreen.swift
+@@ -0,0 +1,236 @@
++// SPDX-License-Identifier: GPL-3.0-only
++import AweCore
++import SwiftUI
++
++/// 全屏看一条：上下一条、暂停、评论、点赞收藏关注。遥控器上下左右选按钮，播放/暂停键直接控制播放。
++struct TVPlayerScreen: View {
++    let posts: [Post]
++    let onClose: () -> Void
++
++    @State private var index: Int
++    @State private var pool = PlayerPool()
++    @State private var showComments = false
++    @State private var liked = Set<String>()
++    @State private var collected = Set<String>()
++    @State private var followed = Set<String>()
++    @State private var hint = ""
++
++    init(posts: [Post], start: Int, onClose: @escaping () -> Void) {
++        self.posts = posts
++        self.onClose = onClose
++        _index = State(initialValue: max(0, min(start, posts.count - 1)))
++    }
++
++    private var post: Post { posts[min(max(index, 0), posts.count - 1)] }
++    private var isLiked: Bool { post.isLiked != liked.contains(post.id) }
++    private var isCollected: Bool { post.isCollected != collected.contains(post.id) }
++    private var isFollowed: Bool { post.author.isFollowed != followed.contains(post.author.id) }
++
++    var body: some View {
++        ZStack(alignment: .bottom) {
++            Color.black.ignoresSafeArea()
++
++            TVVideoSurfaceView(pool: pool, id: post.id)
++                .ignoresSafeArea()
++
++            LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .center, endPoint: .bottom)
++                .frame(height: 420)
++                .frame(maxHeight: .infinity, alignment: .bottom)
++                .allowsHitTesting(false)
++
++            bottomBar
++
++            if !hint.isEmpty {
++                Text(hint)
++                    .font(.system(size: 22, weight: .medium))
++                    .padding(.horizontal, 22)
++                    .padding(.vertical, 12)
++                    .background(Capsule().fill(.black.opacity(0.6)))
++                    .padding(.bottom, 220)
++            }
++
++            if showComments {
++                HStack(spacing: 0) {
++                    Spacer(minLength: 0)
++                    TVCommentsPanel(post: post) { showComments = false }
++                        .frame(width: 760)
++                        .transition(.move(edge: .trailing))
++                }
++                .ignoresSafeArea()
++            }
++        }
++        .task(id: post.id) {
++            pool.focus(post)
++            let near = posts[max(0, index - 1)...min(posts.count - 1, index + 1)]
++            pool.prepare(near: Array(near))
++            AweClient.shared.reportWatching(post, previousSeen: false)
++        }
++        .onDisappear { pool.stop() }
++        .onPlayPauseCommand { pool.togglePause() }
++        .onExitCommand {
++            if showComments { showComments = false } else { onClose() }
++        }
++        .animation(.easeOut(duration: 0.2), value: showComments)
++    }
++
++    // MARK: 底部
++
++    private var bottomBar: some View {
++        VStack(alignment: .leading, spacing: 18) {
++            TimelineView(.periodic(from: .now, by: 0.5)) { _ in
++                progress
++            }
++
++            HStack(alignment: .bottom, spacing: 22) {
++                VStack(alignment: .leading, spacing: 8) {
++                    Text(post.words.isEmpty ? post.caption : post.words)
++                        .font(.system(size: 30, weight: .semibold))
++                        .lineLimit(2)
++                    HStack(spacing: 12) {
++                        Text("@" + post.author.name)
++                            .font(.system(size: 20))
++                            .foregroundStyle(TVPalette.dim)
++                        if let note = post.note {
++                            Text(note)
++                                .font(.system(size: 18))
++                                .foregroundStyle(TVPalette.dim.opacity(0.8))
++                                .lineLimit(1)
++                        }
++                    }
++                }
++                .frame(maxWidth: 900, alignment: .leading)
++
++                Spacer(minLength: 20)
++
++                HStack(spacing: 14) {
++                    Button {
++                        step(-1)
++                    } label: {
++                        Label("上一条", systemImage: "chevron.up")
++                    }
++                    .buttonStyle(TVPillStyle())
++
++                    Button {
++                        step(1)
++                    } label: {
++                        Label("下一条", systemImage: "chevron.down")
++                    }
++                    .buttonStyle(TVPillStyle())
++
++                    Button {
++                        pool.togglePause()
++                    } label: {
++                        Label(pool.clock.isPaused ? "播放" : "暂停",
++                              systemImage: pool.clock.isPaused ? "play.fill" : "pause.fill")
++                    }
++                    .buttonStyle(TVPillStyle())
++
++                    Button {
++                        showComments = true
++                    } label: {
++                        Label(TVFormat.count(post.comments), systemImage: "text.bubble.fill")
++                    }
++                    .buttonStyle(TVPillStyle())
++
++                    Button {
++                        Task { await like() }
++                    } label: {
++                        Label(TVFormat.count(post.likes + (isLiked ? 1 : 0)),
++                              systemImage: isLiked ? "heart.fill" : "heart")
++                    }
++                    .buttonStyle(TVPillStyle())
++
++                    Button {
++                        Task { await collect() }
++                    } label: {
++                        Label(isCollected ? "已收藏" : "收藏",
++                              systemImage: isCollected ? "bookmark.fill" : "bookmark")
++                    }
++                    .buttonStyle(TVPillStyle())
++
++                    Button {
++                        Task { await follow() }
++                    } label: {
++                        Label(isFollowed ? "已关注" : "关注",
++                              systemImage: isFollowed ? "checkmark" : "person.badge.plus")
++                    }
++                    .buttonStyle(TVPillStyle())
++
++                    Button {
++                        onClose()
++                    } label: {
++                        Label("关闭", systemImage: "xmark")
++                    }
++                    .buttonStyle(TVPillStyle())
++                }
++            }
++        }
++        .padding(.horizontal, 70)
++        .padding(.bottom, 46)
++        .padding(.top, 30)
++    }
++
++    private var progress: some View {
++        let clock = pool.clock
++        let total = max(clock.duration, post.duration, 0.001)
++        let fraction = min(max(clock.time / total, 0), 1)
++        return HStack(spacing: 16) {
++            Text(TVFormat.time(clock.time))
++            GeometryReader { geo in
++                ZStack(alignment: .leading) {
++                    Capsule().fill(Color.white.opacity(0.18))
++                    Capsule().fill(TVPalette.accent)
++                        .frame(width: max(6, geo.size.width * fraction))
++                }
++            }
++            .frame(height: 8)
++            Text(TVFormat.time(total))
++        }
++        .font(.system(size: 18, design: .monospaced))
++        .foregroundStyle(TVPalette.dim)
++    }
++
++    // MARK: 操作
++
++    private func step(_ delta: Int) {
++        let next = index + delta
++        guard posts.indices.contains(next) else { return }
++        index = next
++    }
++
++    private func flash(_ text: String) {
++        hint = text
++        Task {
++            try? await Task.sleep(for: .seconds(1.6))
++            if hint == text { hint = "" }
++        }
++    }
++
++    private func like() async {
++        let on = !isLiked
++        if on { liked.insert(post.id) } else { liked.remove(post.id) }
++        do { try await AweClient.shared.setLiked(post, on) } catch {
++            if on { liked.remove(post.id) } else { liked.insert(post.id) }
++            flash(TVModel.text(error))
++        }
++    }
++
++    private func collect() async {
++        let on = !isCollected
++        if on { collected.insert(post.id) } else { collected.remove(post.id) }
++        do { try await AweClient.shared.setCollected(post, on) } catch {
++            if on { collected.remove(post.id) } else { collected.insert(post.id) }
++            flash(TVModel.text(error))
++        }
++    }
++
++    private func follow() async {
++        let author = post.author
++        let on = !isFollowed
++        if on { followed.insert(author.id) } else { followed.remove(author.id) }
++        do { try await AweClient.shared.setFollowed(author, on) } catch {
++            if on { followed.remove(author.id) } else { followed.insert(author.id) }
++            flash(TVModel.text(error))
++        }
++    }
++}
+diff --git a/AweTV/TVRootView.swift b/AweTV/TVRootView.swift
+new file mode 100644
+index 0000000..33f267f
+--- /dev/null
++++ b/AweTV/TVRootView.swift
+@@ -0,0 +1,281 @@
++// SPDX-License-Identifier: GPL-3.0-only
++import AweCore
++import SwiftUI
++
++struct TVRootView: View {
++    @Environment(TVModel.self) private var model
++
++    @State private var playing: [Post] = []
++    @State private var playingIndex: Int?
++    @State private var showLogin = false
++    @State private var showCities = false
++    @State private var liveRoom: LiveRoom?
++
++    var body: some View {
++        ZStack {
++            TVBackground()
++
++            VStack(alignment: .leading, spacing: 24) {
++                header
++                content
++            }
++            .padding(.horizontal, 72)
++            .padding(.top, 44)
++            .padding(.bottom, 48)
++
++            if let index = playingIndex {
++                TVPlayerScreen(posts: playing, start: index) { playingIndex = nil }
++                    .transition(.opacity)
++            }
++
++            if showLogin {
++                TVLoginView { showLogin = false }
++            }
++
++            if showCities {
++                TVCityPicker(current: model.city) { city in
++                    model.city = city
++                    showCities = false
++                    model.tab = .nearby
++                    Task { await model.load(.nearby, force: true) }
++                } onClose: {
++                    showCities = false
++                }
++            }
++
++            if let room = liveRoom {
++                TVLiveScreen(room: room) { liveRoom = nil }
++            }
++        }
++        .task { await model.load() }
++        .onChange(of: model.tab) { _, tab in
++            Task { await model.load(tab) }
++        }
++        .animation(.easeInOut(duration: 0.22), value: playingIndex == nil)
++        .animation(.easeInOut(duration: 0.22), value: showLogin)
++    }
++
++    // MARK: 顶部
++
++    private var header: some View {
++        HStack(alignment: .center, spacing: 30) {
++            HStack(spacing: 14) {
++                Text("Awe")
++                    .font(.system(size: 40, weight: .heavy, design: .rounded))
++                    .foregroundStyle(TVPalette.accent)
++                Text("抖音 · 大屏")
++                    .font(.system(size: 20, weight: .medium))
++                    .foregroundStyle(TVPalette.dim)
++            }
++
++            HStack(spacing: 12) {
++                ForEach(TVModel.Tab.allCases) { tab in
++                    Button {
++                        if tab == .nearby, model.city == nil {
++                            showCities = true
++                        } else {
++                            model.tab = tab
++                        }
++                    } label: {
++                        Text(tab.rawValue)
++                    }
++                    .buttonStyle(TVPillStyle(active: model.tab == tab))
++                }
++            }
++
++            Spacer(minLength: 20)
++
++            if model.tab == .nearby, let city = model.city {
++                Button {
++                    showCities = true
++                } label: {
++                    Label(city.name, systemImage: "location.fill")
++                        .font(.system(size: 22, weight: .medium))
++                        .foregroundStyle(TVPalette.dim)
++                }
++                .buttonStyle(TVPillStyle())
++            }
++
++            if model.isSignedIn {
++                Button {
++                    Task { await model.signOut() }
++                } label: {
++                    Text("退出登录")
++                }
++                .buttonStyle(TVPillStyle())
++            } else {
++                Button {
++                    showLogin = true
++                } label: {
++                    Text("登录")
++                }
++                .buttonStyle(TVPillStyle())
++            }
++        }
++    }
++
++    // MARK: 内容
++
++    @ViewBuilder
++    private var content: some View {
++        switch model.phase {
++        case .idle, .loading:
++            loading
++        case .failed(let message):
++            failure(message)
++        case .ready:
++            if model.tab == .live {
++                liveGrid
++            } else if model.posts.isEmpty {
++                empty
++            } else {
++                shelf
++            }
++        }
++    }
++
++    private var shelf: some View {
++        ScrollView(.horizontal, showsIndicators: false) {
++            LazyHStack(spacing: 30) {
++                ForEach(Array(model.posts.enumerated()), id: \.element.id) { index, post in
++                    Button {
++                        playing = model.posts
++                        playingIndex = index
++                    } label: {
++                        TVPosterCard(post: post)
++                    }
++                    .buttonStyle(TVCardStyle())
++                    .id(post.id)
++                    .onAppear {
++                        if index >= model.posts.count - 3 { Task { await model.loadMore() } }
++                    }
++                }
++            }
++            .padding(.horizontal, 12)
++            .padding(.vertical, 34)
++        }
++    }
++
++    private var liveGrid: some View {
++        ScrollView {
++            LazyVGrid(columns: Array(repeating: GridItem(.fixed(400), spacing: 30), count: 4), spacing: 34) {
++                ForEach(model.rooms) { room in
++                    Button {
++                        liveRoom = room
++                    } label: {
++                        TVLiveCard(room: room)
++                    }
++                    .buttonStyle(TVCardStyle())
++                }
++            }
++            .padding(.horizontal, 12)
++            .padding(.vertical, 24)
++        }
++    }
++
++    private var loading: some View {
++        VStack(spacing: 20) {
++            ProgressView()
++            Text("正在加载…")
++                .font(.system(size: 24))
++                .foregroundStyle(TVPalette.dim)
++        }
++        .frame(maxWidth: .infinity, maxHeight: .infinity)
++    }
++
++    private func failure(_ message: String) -> some View {
++        VStack(spacing: 26) {
++            Text(message)
++                .font(.system(size: 26))
++                .foregroundStyle(TVPalette.dim)
++                .multilineTextAlignment(.center)
++            Button {
++                Task { await model.reload() }
++            } label: {
++                Text("重新加载")
++            }
++            .buttonStyle(TVPillStyle())
++        }
++        .frame(maxWidth: .infinity, maxHeight: .infinity)
++    }
++
++    private var empty: some View {
++        VStack(spacing: 24) {
++            Text(model.tab == .following && !model.isSignedIn ? "关注流需要先登录" : "这里还没有内容")
++                .font(.system(size: 26))
++                .foregroundStyle(TVPalette.dim)
++            if model.tab == .following, !model.isSignedIn {
++                Button {
++                    showLogin = true
++                } label: {
++                    Text("登录抖音")
++                }
++                .buttonStyle(TVPillStyle())
++            }
++        }
++        .frame(maxWidth: .infinity, maxHeight: .infinity)
++    }
++}
++
++// MARK: - 卡片
++
++struct TVPosterCard: View {
++    let post: Post
++
++    var body: some View {
++        ZStack(alignment: .bottomLeading) {
++            TVRemoteImage(url: post.poster ?? post.cover)
++                .frame(width: 268, height: 400)
++                .clipped()
++
++            LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .center, endPoint: .bottom)
++
++            VStack(alignment: .leading, spacing: 8) {
++                Text(post.words.isEmpty ? post.caption : post.words)
++                    .font(.system(size: 21, weight: .semibold))
++                    .lineLimit(2)
++                    .foregroundStyle(.white)
++                HStack(spacing: 10) {
++                    Text("@" + post.author.name)
++                        .font(.system(size: 17))
++                        .foregroundStyle(TVPalette.dim)
++                        .lineLimit(1)
++                    Spacer(minLength: 0)
++                    Image(systemName: "heart.fill")
++                        .font(.system(size: 14))
++                        .foregroundStyle(TVPalette.pink)
++                    Text(TVFormat.count(post.likes))
++                        .font(.system(size: 17))
++                        .foregroundStyle(TVPalette.dim)
++                }
++            }
++            .padding(16)
++        }
++        .frame(width: 268, height: 400)
++    }
++}
++
++struct TVLiveCard: View {
++    let room: LiveRoom
++
++    var body: some View {
++        ZStack(alignment: .bottomLeading) {
++            TVRemoteImage(url: room.cover)
++                .frame(width: 400, height: 250)
++                .clipped()
++            LinearGradient(colors: [.clear, .black.opacity(0.9)], startPoint: .center, endPoint: .bottom)
++            VStack(alignment: .leading, spacing: 8) {
++                Text(room.title)
++                    .font(.system(size: 20, weight: .semibold))
++                    .lineLimit(2)
++                HStack(spacing: 8) {
++                    Text("@" + room.owner.name).font(.system(size: 16)).foregroundStyle(TVPalette.dim).lineLimit(1)
++                    Spacer(minLength: 0)
++                    Text("\(room.viewers) 在看").font(.system(size: 16)).foregroundStyle(TVPalette.dim)
++                }
++            }
++            .padding(14)
++        }
++        .frame(width: 400, height: 250)
++    }
++}
+diff --git a/AweTV/TVTheme.swift b/AweTV/TVTheme.swift
+new file mode 100644
+index 0000000..ae0a8b2
+--- /dev/null
++++ b/AweTV/TVTheme.swift
+@@ -0,0 +1,139 @@
++// SPDX-License-Identifier: GPL-3.0-only
++import SwiftUI
++
++// MARK: - 颜色和底
++
++enum TVPalette {
++    static let ink = Color(red: 0.04, green: 0.04, blue: 0.05)
++    static let panel = Color.white.opacity(0.07)
++    static let text = Color.white
++    static let dim = Color.white.opacity(0.62)
++    static let cyan = Color(red: 0.15, green: 0.85, blue: 0.90)
++    static let pink = Color(red: 0.98, green: 0.24, blue: 0.45)
++    static var accent: LinearGradient {
++        LinearGradient(colors: [cyan, pink], startPoint: .leading, endPoint: .trailing)
++    }
++}
++
++struct TVBackground: View {
++    var body: some View {
++        ZStack {
++            TVPalette.ink
++            RadialGradient(colors: [TVPalette.cyan.opacity(0.16), .clear], center: .topLeading, startRadius: 40, endRadius: 900)
++            RadialGradient(colors: [TVPalette.pink.opacity(0.14), .clear], center: .bottomTrailing, startRadius: 40, endRadius: 900)
++        }
++        .ignoresSafeArea()
++    }
++}
++
++// MARK: - 聚焦效果
++
++/// 卡片：默认略暗，聚焦时放大、提亮、描边。
++struct TVCardStyle: ButtonStyle {
++    var radius: CGFloat = 18
++
++    func makeBody(configuration: Configuration) -> some View { Body(configuration: configuration, radius: radius) }
++
++    private struct Body: View {
++        let configuration: Configuration
++        let radius: CGFloat
++        @Environment(\.isFocused) private var focused
++
++        var body: some View {
++            configuration.label
++                .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
++                .overlay(
++                    RoundedRectangle(cornerRadius: radius, style: .continuous)
++                        .strokeBorder(focused ? Color.white : Color.white.opacity(0.08), lineWidth: focused ? 4 : 1)
++                )
++                .shadow(color: .black.opacity(focused ? 0.6 : 0.25), radius: focused ? 26 : 10, y: focused ? 16 : 6)
++                .scaleEffect(focused ? 1.08 : 1.0)
++                .animation(.easeOut(duration: 0.16), value: focused)
++        }
++    }
++}
++
++/// 胶囊按钮：顶部导航和播放器上的操作。
++struct TVPillStyle: ButtonStyle {
++    var active = false
++
++    func makeBody(configuration: Configuration) -> some View { Body(configuration: configuration, active: active) }
++
++    private struct Body: View {
++        let configuration: Configuration
++        let active: Bool
++        @Environment(\.isFocused) private var focused
++
++        var body: some View {
++            configuration.label
++                .font(.system(size: 26, weight: .semibold))
++                .foregroundStyle(focused || active ? Color.black : TVPalette.text)
++                .padding(.horizontal, 26)
++                .padding(.vertical, 12)
++                .background {
++                    if focused || active {
++                        Capsule().fill(TVPalette.accent)
++                    } else {
++                        Capsule().fill(Color.white.opacity(0.10))
++                    }
++                }
++                .scaleEffect(focused ? 1.05 : 1)
++                .animation(.easeOut(duration: 0.14), value: focused)
++        }
++    }
++}
++
++// MARK: - 小工具
++
++enum TVFormat {
++    static func count(_ n: Int) -> String {
++        switch n {
++        case ..<0: "0"
++        case 0..<10_000: "\(n)"
++        case 10_000..<100_000_000: String(format: "%.1f万", Double(n) / 10_000)
++        default: String(format: "%.1f亿", Double(n) / 100_000_000)
++        }
++    }
++
++    static func time(_ seconds: Double) -> String {
++        guard seconds.isFinite, seconds >= 0 else { return "0:00" }
++        let total = Int(seconds.rounded())
++        return String(format: "%d:%02d", total / 60, total % 60)
++    }
++
++    static func ago(_ date: Date) -> String {
++        let d = Date().timeIntervalSince(date)
++        switch d {
++        case ..<60: "刚刚"
++        case ..<3600: "\(Int(d / 60)) 分钟前"
++        case ..<86400: "\(Int(d / 3600)) 小时前"
++        case ..<86400 * 30: "\(Int(d / 86400)) 天前"
++        default:
++            let f = DateFormatter()
++            f.dateFormat = "yyyy-MM-dd"
++            return f.string(from: date)
++        }
++    }
++}
++
++/// 封面图：加载中给一层渐变，失败不占位。
++struct TVRemoteImage: View {
++    let url: URL?
++
++    var body: some View {
++        AsyncImage(url: url, transaction: Transaction(animation: .easeOut(duration: 0.2))) { phase in
++            switch phase {
++            case .success(let image):
++                image.resizable().scaledToFill()
++            case .failure:
++                placeholder
++            default:
++                placeholder
++            }
++        }
++    }
++
++    private var placeholder: some View {
++        LinearGradient(colors: [Color.white.opacity(0.16), Color.white.opacity(0.06)], startPoint: .topLeading, endPoint: .bottomTrailing)
++    }
++}
+diff --git a/AweTV/TVVideoSurface.swift b/AweTV/TVVideoSurface.swift
+new file mode 100644
+index 0000000..a67d584
+--- /dev/null
++++ b/AweTV/TVVideoSurface.swift
+@@ -0,0 +1,69 @@
++// SPDX-License-Identifier: GPL-3.0-only
++import AVFoundation
++import AweCore
++import SwiftUI
++import UIKit
++
++/// 只负责显示画面：换播放器时新画面叠在旧画面上面，等它真有帧了才撤掉旧的，所以不会黑一下。
++final class TVVideoSurface: UIView, PlayerSurface {
++    private var layers: [AVPlayerLayer] = []
++    private var ready: NSKeyValueObservation?
++    private weak var stream: CALayer?
++    var gravity: AVLayerVideoGravity = .resizeAspect
++
++    func show(_ player: AVPlayer?) {
++        guard let player else {
++            ready = nil
++            if stream?.superlayer === layer { stream?.removeFromSuperlayer() }
++            stream = nil
++            layers.forEach { $0.player = nil; $0.removeFromSuperlayer() }
++            layers = []
++            return
++        }
++        if layers.last?.player === player { return }
++        let l = AVPlayerLayer(player: player)
++        l.videoGravity = gravity
++        l.frame = bounds
++        layer.addSublayer(l)
++        layers.append(l)
++        ready = l.observe(\.isReadyForDisplay, options: [.initial, .new]) { [weak self, weak l] _, _ in
++            DispatchQueue.main.async {
++                guard let self, let l, l.isReadyForDisplay, self.layers.last === l else { return }
++                self.layers.dropLast().forEach { $0.player = nil; $0.removeFromSuperlayer() }
++                self.layers = [l]
++            }
++        }
++    }
++
++    func show(live l: CALayer) {
++        show(nil)
++        stream = l
++        l.frame = bounds
++        (l as? AVSampleBufferDisplayLayer)?.videoGravity = .resizeAspect
++        layer.addSublayer(l)
++    }
++
++    override func layoutSubviews() {
++        super.layoutSubviews()
++        CATransaction.begin()
++        CATransaction.setDisableActions(true)
++        layers.forEach { $0.frame = bounds }
++        if stream?.superlayer === layer { stream?.frame = bounds }
++        CATransaction.commit()
++    }
++}
++
++struct TVVideoSurfaceView: UIViewRepresentable {
++    let pool: PlayerPool
++    let id: String
++
++    func makeUIView(context: Context) -> TVVideoSurface {
++        let v = TVVideoSurface()
++        v.backgroundColor = .black
++        return v
++    }
++
++    func updateUIView(_ view: TVVideoSurface, context: Context) {
++        pool.attach(view, to: id)
++    }
++}
+diff --git a/Packages/AweCore/Package.swift b/Packages/AweCore/Package.swift
+index 1f0fc2d..444fb68 100644
+--- a/Packages/AweCore/Package.swift
++++ b/Packages/AweCore/Package.swift
+@@ -5,7 +5,7 @@ import PackageDescription
+ let package = Package(
+     name: "AweCore",
+     defaultLocalization: "zh-Hans",
+-    platforms: [.iOS(.v26)],
++    platforms: [.iOS(.v26), .tvOS(.v26)],
+     products: [.library(name: "AweCore", targets: ["AweCore"])],
+     targets: [
+         .target(name: "AweCore", resources: [.process("Resources")], swiftSettings: [.swiftLanguageMode(.v5)]),
+diff --git a/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift b/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift
+index 99d4a91..c8f8c14 100644
+--- a/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift
++++ b/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift
+@@ -9,9 +9,13 @@
+ import QuartzCore
+ import SwiftUI
+ import Combine
++#if canImport(WebKit)
+ import WebKit
++#endif
+ import AVFoundation
++#if canImport(PhotosUI)
+ import PhotosUI
++#endif
+ 
+ // MARK: - 数据
+ 
+@@ -333,7 +337,11 @@ enum DYError: LocalizedError {
+ // MARK: - 签名代理（隐藏网页）
+ 
+ @MainActor
++#if canImport(WebKit)
+ final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
++#else
++final class DouyinBridge: NSObject, ObservableObject {
++#endif
+     @Published private(set) var ready = false
+     /// 签名完成：签名页已加载、安全 SDK 已接管 XHR+fetch、本页登录凭证已刷新（/passport/token/beat/web）。
+     /// 没完成前不许发评论。
+@@ -350,6 +358,7 @@ final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
+         if let sec = author.secUid, !sec.isEmpty { authorFollowStates[sec] = followed }
+         if let uid = author.uid, !uid.isEmpty { authorFollowStates[uid] = followed }
+     }
++#if canImport(WebKit)
+     /// 隐藏网页用到时才建：推荐流、评论这些走原生请求，不需要它。只刷视频时进程里没有 WebKit。
+     private(set) var webIfLoaded: WKWebView?
+     var web: WKWebView {
+@@ -686,6 +695,53 @@ final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
+         }
+     }
+ 
++#else
++    // MARK: - Apple TV（tvOS 没有 WebKit）
++    //
++    // 这一平台没有隐藏网页可以当签名代理，所有请求一律走原生引擎：
++    // JavaScriptCore 里跑同一份「请求 + 裁剪」脚本，req() 由 Swift 实现（原生 a_bogus 签名 + 原生登录 cookie）。
++    // 因此签名页相关的状态机在这里全部是空实现。
++
++    private func markSignPending() {
++        signGen += 1
++        signStartedAt = Date()
++        if signReady { signReady = false }
++    }
++
++    var signEstimateSecs: Double { 0 }
++    func signSecondsLeft(now: Date = Date()) -> Int? { nil }
++
++    /// 重新打开签名页：tvOS 没有签名页，只把与账号相关的缓存清掉。
++    func reload() {
++        authorFollowStates = [:]
++        selfSecCache = nil
++        followSession &+= 1
++        ready = true
++        signReady = true
++    }
++
++    func prepareSigning() async {}
++    func writeHookState() async -> String { "native" }
++    func writeHooksReady() async -> Bool { true }
++    func waitWriteHooks(seconds: Double) async -> Bool { true }
++    @discardableResult func ensureWriteReady() async -> Bool { true }
++    func rearmWritePage() async -> Bool { true }
++    func reloadIfStalled() {}
++    private func revivePageIfDead() -> Bool { false }
++    private func waitReady() async { ready = true; signReady = true }
++
++    /// 网页视图：tvOS 没有 WebKit，需要网页的调用点一律拿到 nil。
++    var web: DYWebView? { nil }
++    var webIfLoaded: DYWebView? { nil }
++
++    /// 直播列表：原生引擎直接请求（不经过 live.douyin.com 的网页）。
++    private func callLive(_ body: String, args: [String: Any]) async throws -> Data {
++        guard let s = await DYNativeJS.shared.run(prelude: Self.requestJS, body: body, args: args, name: "live"),
++              let d = s.data(using: .utf8) else { throw DYError.bad("加载失败，请稍后重试") }
++        return d
++    }
++#endif
++
+     /// 在抖音页面里发请求（页面 SDK 自动签名），JS 端把大 JSON 裁成精简结构再回传
+     func call(_ body: String, args: [String: Any], attempts: Int = 3) async throws -> Data {
+         let isWrite = DYNativeJS.isWrite(body)
+@@ -708,6 +764,7 @@ final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
+             DYLiveModel.log("DDNATIVEJS needs-page \(tag)")
+             throw DYError.bad("加载失败，请稍后重试")
+         }
++        #if canImport(WebKit)
+         var lastErr: Error = DYError.notReady
+         for attempt in 0..<attempts {
+             let revived = revivePageIfDead()
+@@ -726,6 +783,9 @@ final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
+             }
+         }
+         throw lastErr
++        #else
++        throw DYError.bad("加载失败，请稍后重试")
++        #endif
+     }
+ 
+     private var refreshIndex = 1
+diff --git a/Packages/AweCore/Sources/AweCore/Login/DYLoginPage.swift b/Packages/AweCore/Sources/AweCore/Login/DYLoginPage.swift
+index 079cc5f..5dfa782 100644
+--- a/Packages/AweCore/Sources/AweCore/Login/DYLoginPage.swift
++++ b/Packages/AweCore/Sources/AweCore/Login/DYLoginPage.swift
+@@ -1,3 +1,4 @@
++#if !os(tvOS)
+ // SPDX-License-Identifier: GPL-3.0-only
+ import UIKit
+ import WebKit
+@@ -377,3 +378,4 @@ final class DYLoginPage: NSObject, ObservableObject, WKNavigationDelegate {
+         """
+     }
+ }
++#endif
+diff --git a/Packages/AweCore/Sources/AweCore/Login/DYLogout.swift b/Packages/AweCore/Sources/AweCore/Login/DYLogout.swift
+index bc4de60..3adca85 100644
+--- a/Packages/AweCore/Sources/AweCore/Login/DYLogout.swift
++++ b/Packages/AweCore/Sources/AweCore/Login/DYLogout.swift
+@@ -1,6 +1,8 @@
+ // SPDX-License-Identifier: GPL-3.0-only
+ import Foundation
++#if canImport(WebKit)
+ import WebKit
++#endif
+ 
+ /// 真的退出：让抖音作废这台设备上的这次登录，别的设备不受影响。
+ /// 登出接口不管成没成都回 302，所以要拿旧凭据再问一次，抖音说过期了才算
+@@ -26,7 +28,7 @@ enum DYLogout {
+ 
+     /// 网页和原生请求各带一份 cookie，平时是同一次登录；不是同一次就两次都退
+     private static func logins() async -> [String] {
+-        let web = await WKWebsiteDataStore.default().httpCookieStore.allCookies()
++        let web = await DYWebCookieStore.allCookies()
+             .filter { ["www.douyin.com", ".www.douyin.com", "douyin.com", ".douyin.com"].contains($0.domain) && !$0.value.isEmpty }
+         var out: [String] = [], seen = Set<String>()
+         if let id = web.first(where: { $0.name == "sessionid" })?.value, seen.insert(id).inserted {
+diff --git a/Packages/AweCore/Sources/AweCore/Login/DYLogoutBlock.swift b/Packages/AweCore/Sources/AweCore/Login/DYLogoutBlock.swift
+index 9fc23c1..4ee8e48 100644
+--- a/Packages/AweCore/Sources/AweCore/Login/DYLogoutBlock.swift
++++ b/Packages/AweCore/Sources/AweCore/Login/DYLogoutBlock.swift
+@@ -1,3 +1,4 @@
++#if !os(tvOS)
+ // SPDX-License-Identifier: GPL-3.0-only
+ import Foundation
+ import WebKit
+@@ -36,3 +37,4 @@ enum DYLogoutBlock {
+         prepare()
+     }
+ }
++#endif
+diff --git a/Packages/AweCore/Sources/AweCore/Login/DYPassport.swift b/Packages/AweCore/Sources/AweCore/Login/DYPassport.swift
+index b5f3e9a..5647977 100644
+--- a/Packages/AweCore/Sources/AweCore/Login/DYPassport.swift
++++ b/Packages/AweCore/Sources/AweCore/Login/DYPassport.swift
+@@ -5,7 +5,9 @@
+ // 与「网页登录 + HMAC(ecdh_key) sign-type 1」并存：原生登录过的会话走这里，网页登录的会话仍走 DYTicketGuard。
+ import CryptoKit
+ import Foundation
++#if canImport(WebKit)
+ import WebKit
++#endif
+ 
+ // MARK: - 自己的 cookie 罐（原生请求用，登录后整份灌进网页）
+ 
+@@ -61,7 +63,7 @@ final class DYCookieJar {
+     }
+ 
+     func pullFromWebKit(tag: String) async {
+-        let all = await WKWebsiteDataStore.default().httpCookieStore.allCookies()
++        let all = await DYWebCookieStore.allCookies()
+         var web: [String: String] = [:]
+         for c in all where c.domain == "www.douyin.com" { web[c.name] = c.value }
+         for c in all where c.domain == ".douyin.com" || c.domain == "douyin.com" { web[c.name] = c.value }
+@@ -80,7 +82,7 @@ final class DYCookieJar {
+     }
+ 
+     func pushToWebKit() async {
+-        let store = WKWebsiteDataStore.default().httpCookieStore
++        let store = DYWebCookieStore.self
+         for (name, value) in cookies where !name.hasPrefix("__dd_") {
+             let c = HTTPCookie(properties: [
+                 .name: name, .value: value, .domain: ".douyin.com", .path: "/",
+diff --git a/Packages/AweCore/Sources/AweCore/Login/DYPassportVerify.swift b/Packages/AweCore/Sources/AweCore/Login/DYPassportVerify.swift
+index 9080629..1b5841c 100644
+--- a/Packages/AweCore/Sources/AweCore/Login/DYPassportVerify.swift
++++ b/Packages/AweCore/Sources/AweCore/Login/DYPassportVerify.swift
+@@ -1,3 +1,4 @@
++#if !os(tvOS)
+ // SPDX-License-Identifier: GPL-3.0-only
+ import UIKit
+ import WebKit
+@@ -345,3 +346,4 @@ enum DYCaptchaPage {
+         }
+     }
+ }
++#endif
+diff --git a/Packages/AweCore/Sources/AweCore/Login/DYTrustLogin.swift b/Packages/AweCore/Sources/AweCore/Login/DYTrustLogin.swift
+index a93011b..b2d43e0 100644
+--- a/Packages/AweCore/Sources/AweCore/Login/DYTrustLogin.swift
++++ b/Packages/AweCore/Sources/AweCore/Login/DYTrustLogin.swift
+@@ -1,3 +1,4 @@
++#if !os(tvOS)
+ // SPDX-License-Identifier: GPL-3.0-only
+ import Foundation
+ import WebKit
+@@ -55,3 +56,4 @@ enum DYTrustLogin {
+         return 0
+     }
+ }
++#endif
+diff --git a/Packages/AweCore/Sources/AweCore/Login/SessionKeeper.swift b/Packages/AweCore/Sources/AweCore/Login/SessionKeeper.swift
+index c5d849e..32625c3 100644
+--- a/Packages/AweCore/Sources/AweCore/Login/SessionKeeper.swift
++++ b/Packages/AweCore/Sources/AweCore/Login/SessionKeeper.swift
+@@ -1,3 +1,4 @@
++#if !os(tvOS)
+ // SPDX-License-Identifier: GPL-3.0-only
+ import Foundation
+ import UIKit
+@@ -179,3 +180,4 @@ private final class StorageWriter: NSObject, WKNavigationDelegate {
+     func webView(_ w: WKWebView, didFail n: WKNavigation!, withError e: Error) { finish(false) }
+     func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { finish(false) }
+ }
++#endif
+diff --git a/Packages/AweCore/Sources/AweCore/Message/DYChatPage.swift b/Packages/AweCore/Sources/AweCore/Message/DYChatPage.swift
+index 0d4ddc3..77d11e2 100644
+--- a/Packages/AweCore/Sources/AweCore/Message/DYChatPage.swift
++++ b/Packages/AweCore/Sources/AweCore/Message/DYChatPage.swift
+@@ -1,3 +1,4 @@
++#if !os(tvOS)
+ // SPDX-License-Identifier: GPL-3.0-only
+ // 发私信：抖音只认从官方网页输入框发出去的消息，用接口直接发会被判异常、把登录作废。
+ // 所以在看不见的 /chat 网页里切到那条会话，把内容写进官方输入框，再点官方的发送。只发一次，绝不自动重发。
+@@ -141,3 +142,4 @@ enum DYChatPage {
+     return 'ok';
+     """#
+ }
++#endif
+diff --git a/Packages/AweCore/Sources/AweCore/Message/DYHiddenPage.swift b/Packages/AweCore/Sources/AweCore/Message/DYHiddenPage.swift
+index 9f285c3..242b28d 100644
+--- a/Packages/AweCore/Sources/AweCore/Message/DYHiddenPage.swift
++++ b/Packages/AweCore/Sources/AweCore/Message/DYHiddenPage.swift
+@@ -1,3 +1,4 @@
++#if !os(tvOS)
+ // SPDX-License-Identifier: GPL-3.0-only
+ // 看不见的官方网页：发私信、分享给好友都要借它的手。用到才开，闲下来就整个释放。
+ import UIKit
+@@ -121,3 +122,4 @@ final class DYHiddenPage: NSObject, WKNavigationDelegate {
+         decisionHandler(ok ? WKNavigationActionPolicy(rawValue: WKNavigationActionPolicy.allow.rawValue + 2) ?? .allow : .cancel)
+     }
+ }
++#endif
+diff --git a/Packages/AweCore/Sources/AweCore/Message/DYSharePage.swift b/Packages/AweCore/Sources/AweCore/Message/DYSharePage.swift
+index a413a1d..45c02d6 100644
+--- a/Packages/AweCore/Sources/AweCore/Message/DYSharePage.swift
++++ b/Packages/AweCore/Sources/AweCore/Message/DYSharePage.swift
+@@ -1,3 +1,4 @@
++#if !os(tvOS)
+ // SPDX-License-Identifier: GPL-3.0-only
+ // 把作品分享给好友：在看不见的作品页里用官方分享框发送，以官方回执为准。
+ import Foundation
+@@ -72,3 +73,4 @@ enum DYSharePage {
+         throw AweError.failed("发送失败，请稍后重试")
+     }
+ }
++#endif
+diff --git a/Packages/AweCore/Sources/AweCore/Net/DYGuest.swift b/Packages/AweCore/Sources/AweCore/Net/DYGuest.swift
+index 5656dad..fe1037d 100644
+--- a/Packages/AweCore/Sources/AweCore/Net/DYGuest.swift
++++ b/Packages/AweCore/Sources/AweCore/Net/DYGuest.swift
+@@ -1,6 +1,8 @@
+ // SPDX-License-Identifier: GPL-3.0-only
+ import Foundation
++#if canImport(WebKit)
+ import WebKit
++#endif
+ 
+ /// 没登录、也没开过抖音网页时，共享 cookie 是空的，推荐接口会回空包。
+ /// 这里向抖音登记一次游客身份（网页首次打开时做的同一件事），之后一直沿用。
+@@ -24,7 +26,7 @@ enum DYGuest {
+         async let ttwid = fetchTTWID()
+         async let webid = fetchWebID()
+         let (tt, web) = await (ttwid, webid)
+-        let store = WKWebsiteDataStore.default().httpCookieStore
++        let store = DYWebCookieStore.self
+         func put(_ name: String, _ value: String?) async {
+             guard let value, !value.isEmpty, let c = HTTPCookie(properties: [
+                 .name: name, .value: value, .domain: ".douyin.com", .path: "/", .secure: "TRUE",
+diff --git a/Packages/AweCore/Sources/AweCore/Net/DYNativeAPI.swift b/Packages/AweCore/Sources/AweCore/Net/DYNativeAPI.swift
+index 3249f9d..0dbd458 100644
+--- a/Packages/AweCore/Sources/AweCore/Net/DYNativeAPI.swift
++++ b/Packages/AweCore/Sources/AweCore/Net/DYNativeAPI.swift
+@@ -2,7 +2,9 @@
+ // 原生直连抖音网页接口：Swift 自己算 a_bogus，用 App 共享的 WebKit 登录 cookie，不经过隐藏网页。
+ // 只承载「读」类接口与私信；评论写操作仍由网页安全 SDK 发（登录时绑定的票据密钥只在网页里）。
+ import Foundation
++#if canImport(WebKit)
+ import WebKit
++#endif
+ 
+ enum DYNative {
+     /// 设置里可切；默认开。
+@@ -14,7 +16,13 @@ enum DYNative {
+ 
+     /// 只走原生、失败不回落网页（排查用）；默认关。
+     static let nativeOnlyKey = "douduo_native_only_v1"
+-    static var nativeOnly: Bool { UserDefaults.standard.bool(forKey: nativeOnlyKey) }
++    static var nativeOnly: Bool {
++        #if canImport(WebKit)
++        return UserDefaults.standard.bool(forKey: nativeOnlyKey)
++        #else
++        return true  // tvOS 没有网页可以回落，只能走原生
++        #endif
++    }
+ 
+     /// 原生写接口（发评论/点赞/收藏/关注…）：默认关。
+     /// 在模拟器里对齐网页真实请求前不许开。
+@@ -144,7 +152,7 @@ enum DYNativeCookies {
+             return (DYCookieJar.shared.header, DYCookieJar.shared.cookies)
+         }
+         if let c = cached, Date().timeIntervalSince(c.at) < maxAge { return (c.header, c.map) }
+-        let all = await WKWebsiteDataStore.default().httpCookieStore.allCookies()
++        let all = await DYWebCookieStore.allCookies()
+         var map: [String: String] = [:]
+         // www 与 .douyin.com 同名时以 .douyin.com 为准（登录态写在根域）
+         for c in all where c.domain == "www.douyin.com" { map[c.name] = c.value }
+@@ -226,7 +234,7 @@ extension DYNative {
+     /// 票据读不到时抛错（不发），避免「缺票据 → 服务端 1101 作废登录」。
+     @MainActor
+     static func postForm(_ path: String, _ extra: [(String, String)], form: [(String, String)], referer: String,
+-                         ticketWeb: WKWebView?) async throws -> (Response, ticketResult: String?) {
++                         ticketWeb: DYWebView?) async throws -> (Response, ticketResult: String?) {
+         let ck = await DYNativeCookies.load()
+         guard !(ck.map["sessionid"] ?? "").isEmpty else { throw Failure.noLogin }
+         guard let tg = await DYSigning.headers(path: path, web: ticketWeb) else { throw Failure.noTicket }
+@@ -291,7 +299,7 @@ enum DYNativePublishOutcome {
+ extension DYNative {
+     @MainActor
+     static func publishComment(_ awemeID: String, text: String, replyID: String?, replyToReplyID: String?,
+-                               meta: DYCommentMeta, ticketWeb: WKWebView?, op: String) async -> DYNativePublishOutcome {
++                               meta: DYCommentMeta, ticketWeb: DYWebView?, op: String) async -> DYNativePublishOutcome {
+         // 字段与顺序照官方网页客户端
+         var form: [(String, String)] = [("aweme_id", awemeID), ("comment_send_celltime", String(meta.sendCellMS)),
+                                         ("comment_video_celltime", String(meta.videoCellMS)), ("one_level_comment_rank", "-1"),
+diff --git a/Packages/AweCore/Sources/AweCore/Net/DYTicketGuard.swift b/Packages/AweCore/Sources/AweCore/Net/DYTicketGuard.swift
+index 8cffa31..b48e4a7 100644
+--- a/Packages/AweCore/Sources/AweCore/Net/DYTicketGuard.swift
++++ b/Packages/AweCore/Sources/AweCore/Net/DYTicketGuard.swift
+@@ -4,7 +4,9 @@
+ // 所以原生请求和网页请求在服务端看来是同一个登录设备。签名格式同 Amor5207/douyin-tv（GPL-3.0）TicketGuard.java。
+ import CryptoKit
+ import Foundation
++#if canImport(WebKit)
+ import WebKit
++#endif
+ 
+ struct DYTicketBundle: Equatable {
+     let ticket: String
+@@ -72,7 +74,7 @@ enum DYTicketGuard {
+ /// 网页登录的会话用 HMAC(ecdh_key)（sign-type 1，密钥在网页存储里）。两套各自对应自己的登录，混用会被判异常。
+ @MainActor
+ enum DYSigning {
+-    static func headers(path: String, web: WKWebView?) async -> [String: String]? {
++    static func headers(path: String, web: DYWebView?) async -> [String: String]? {
+         if DYNativeTicket.hasTicket {
+             if let h = DYNativeTicket.headers(path: path) {
+                 DYLiveModel.log("DDSIGN pick=native-ecdsa path=\(path)")
+@@ -96,8 +98,11 @@ enum DYTicketStore {
+     static func invalidate() { cached = nil }
+ 
+     /// 通过任一已加载 www.douyin.com 的网页读取（签名页 / 聊天页都可以）
+-    static func load(from web: WKWebView?) async -> DYTicketBundle? {
++    static func load(from web: DYWebView?) async -> DYTicketBundle? {
+         if let c = cached, Date().timeIntervalSince(c.at) < 60, c.bundle != nil { return c.bundle }
++        #if !canImport(WebKit)
++        return nil  // tvOS：没有网页存储，票据只可能来自原生登录（DYNativeTicket）
++        #else
+         guard let web, web.url?.host == "www.douyin.com" else {
+             DYLiveModel.log("DDNATIVE ticket no-page host=\(web?.url?.host ?? "nil")")
+             return cached?.bundle
+@@ -111,5 +116,6 @@ enum DYTicketStore {
+         // 只记有无与长度，不记内容
+         DYLiveModel.log("DDNATIVE ticket loaded=\(b != nil) wp=\(wp?.count ?? -1) cs=\(cs?.count ?? -1) host=\(web.url?.host ?? "-")")
+         return b
++        #endif
+     }
+ }
+diff --git a/Packages/AweCore/Sources/AweCore/Public/AweClient.swift b/Packages/AweCore/Sources/AweCore/Public/AweClient.swift
+index 2111290..cf85e49 100644
+--- a/Packages/AweCore/Sources/AweCore/Public/AweClient.swift
++++ b/Packages/AweCore/Sources/AweCore/Public/AweClient.swift
+@@ -2,7 +2,9 @@
+ import AVFoundation
+ import Foundation
+ import Observation
++#if canImport(WebKit)
+ import WebKit
++#endif
+ 
+ /// 界面只跟这一层打交道：签名、原生请求、隐藏网页、登录票据都在里面。
+ @MainActor
+@@ -96,7 +98,11 @@ public final class AweClient {
+     }
+ 
+     /// 主页和搜索只有网页接口能用，第一次要现开一个隐藏网页。快要用到时先开好；只看视频不会开
+-    public func warmUp() { _ = bridge.web }
++    public func warmUp() {
++        #if canImport(WebKit)
++        _ = bridge.web
++        #endif
++    }
+ 
+     public nonisolated static func log(_ s: @autoclosure () -> String) { DYLiveModel.log(s()) }
+ 
+@@ -135,14 +141,18 @@ public final class AweClient {
+         if !localOnly { try await DYLogout.revoke() }
+         SessionKeeper.shared.forget()
+         DYCookieJar.dropNativeSession(reason: "sign-out")
+-        let store = WKWebsiteDataStore.default()
+         func ours(_ domain: String) -> Bool {
+             let d = domain.trimmingCharacters(in: CharacterSet(charactersIn: "."))
+             return ["douyin.com", "iesdouyin.com", "amemv.com", "snssdk.com"].contains { d == $0 || d.hasSuffix("." + $0) }
+         }
++        #if canImport(WebKit)
++        let store = WKWebsiteDataStore.default()
+         for c in await store.httpCookieStore.allCookies() where ours(c.domain) { await store.httpCookieStore.deleteCookie(c) }
+         let types: Set<String> = [WKWebsiteDataTypeLocalStorage, WKWebsiteDataTypeSessionStorage, WKWebsiteDataTypeIndexedDBDatabases]
+         await store.removeData(ofTypes: types, for: await store.dataRecords(ofTypes: types).filter { ours($0.displayName) })
++        #else
++        for c in await DYWebCookieStore.allCookies() where ours(c.domain) { await DYWebCookieStore.deleteCookie(c) }
++        #endif
+         DYGuest.reset()
+         await sessionChanged()
+     }
+diff --git a/Packages/AweCore/Sources/AweCore/Public/LiveChat.swift b/Packages/AweCore/Sources/AweCore/Public/LiveChat.swift
+index e5279a2..cf5a54d 100644
+--- a/Packages/AweCore/Sources/AweCore/Public/LiveChat.swift
++++ b/Packages/AweCore/Sources/AweCore/Public/LiveChat.swift
+@@ -1,3 +1,4 @@
++#if !os(tvOS)
+ // SPDX-License-Identifier: GPL-3.0-only
+ import Foundation
+ import Observation
+@@ -257,3 +258,4 @@ public final class LiveChat {
+         }
+     }
+ }
++#endif
+diff --git a/Packages/AweCore/Sources/AweCore/Public/LoginSession.swift b/Packages/AweCore/Sources/AweCore/Public/LoginSession.swift
+index 742fc5a..1e9365a 100644
+--- a/Packages/AweCore/Sources/AweCore/Public/LoginSession.swift
++++ b/Packages/AweCore/Sources/AweCore/Public/LoginSession.swift
+@@ -1,3 +1,4 @@
++#if !os(tvOS)
+ // SPDX-License-Identifier: GPL-3.0-only
+ import Combine
+ import UIKit
+@@ -53,3 +54,4 @@ public final class LoginSession: ObservableObject {
+     public func signIn(phone: String, area: Area, code: String) { page.login(phone: phone.filter(\.isNumber), area: area.code, code: code.filter(\.isNumber)) }
+     public func restart() { page.returnToLogin() }
+ }
++#endif
+diff --git a/Packages/AweCore/Sources/AweCore/Public/TVLoginSession.swift b/Packages/AweCore/Sources/AweCore/Public/TVLoginSession.swift
+new file mode 100644
+index 0000000..ead194c
+--- /dev/null
++++ b/Packages/AweCore/Sources/AweCore/Public/TVLoginSession.swift
+@@ -0,0 +1,55 @@
++// SPDX-License-Identifier: GPL-3.0-only
++#if os(tvOS)
++import Combine
++import Foundation
++
++/// Apple TV 上的登录：抖音原生扫码登录（电视上出二维码，手机抖音扫一扫），也支持手机号验证码。
++/// 网页登录页在 tvOS 上不存在，所以走原生 passport 流程。
++@MainActor
++public final class TVLoginSession: ObservableObject {
++    public static let shared = TVLoginSession()
++
++    private let engine = DYNativeLogin.shared
++    private var forward: AnyCancellable?
++
++    public init() {
++        forward = engine.objectWillChange
++            .receive(on: DispatchQueue.main)
++            .sink { [weak self] _ in self?.objectWillChange.send() }
++    }
++
++    public enum Phase: Equatable {
++        case idle, loading, waiting, scanned, mfa, done, failed(String)
++    }
++
++    public var phase: Phase {
++        switch engine.phase {
++        case .idle: .idle
++        case .loading: .loading
++        case .waiting: .waiting
++        case .scanned: .scanned
++        case .mfa: .mfa
++        case .done: .done
++        case .failed(let m): .failed(m)
++        }
++    }
++
++    /// 二维码 PNG 数据
++    public var qr: Data? { engine.qrImage }
++    public var expiresAt: Date? { engine.expiresAt }
++    public var isSignedIn: Bool { engine.loggedIn }
++    public var mfaHint: String { engine.mfaHint }
++    public var mfaError: String { engine.mfaError }
++    public var mfaBusy: Bool { engine.mfaBusy }
++    public var countdown: Int { engine.mfaCooldown }
++
++    public func start() { Task { await engine.start() } }
++    public func refresh() { engine.reset(); Task { await engine.start() } }
++    public func cancel() { engine.cancel() }
++    public func sendMfaCode() { Task { await engine.sendMfaCode() } }
++    public func submitMfaCode(_ code: String) { Task { await engine.submitMfaCode(code) } }
++    public func prepareSms() { Task { await engine.prepareSms() } }
++    public func sendSmsCode(_ phone: String) { Task { await engine.sendSmsCode(phone: phone) } }
++    public func smsLogin(phone: String, code: String) { Task { await engine.smsLogin(phone: phone, code: code) } }
++}
++#endif
+diff --git a/Packages/AweCore/Sources/AweCore/Support/PlatformCompat.swift b/Packages/AweCore/Sources/AweCore/Support/PlatformCompat.swift
+new file mode 100644
+index 0000000..acfd572
+--- /dev/null
++++ b/Packages/AweCore/Sources/AweCore/Support/PlatformCompat.swift
+@@ -0,0 +1,25 @@
++// SPDX-License-Identifier: GPL-3.0-only
++// 平台差异：Apple TV（tvOS）没有 WebKit，网页签名页 / 网页登录页都不存在。
++// 这里给出最小的兼容层，让核心数据层在没有 WebKit 的平台上也能编译并按原生模式运行。
++import Foundation
++#if canImport(WebKit)
++import WebKit
++/// 网页视图（iOS 上是 WKWebView）。tvOS 上只是个占位类型，任何实例都不应该被创建。
++public typealias DYWebView = WKWebView
++#else
++import UIKit
++public final class DYWebView: UIView {}
++#endif
++
++/// 网页 cookie 罐。tvOS 没有 WKWebsiteDataStore，返回空；原生登录的 cookie 走 DYCookieJar。
++enum DYWebCookieStore {
++    #if canImport(WebKit)
++    static func allCookies() async -> [HTTPCookie] { await WKWebsiteDataStore.default().httpCookieStore.allCookies() }
++    static func setCookie(_ c: HTTPCookie) async { await WKWebsiteDataStore.default().httpCookieStore.setCookie(c) }
++    static func deleteCookie(_ c: HTTPCookie) async { await WKWebsiteDataStore.default().httpCookieStore.deleteCookie(c) }
++    #else
++    static func allCookies() async -> [HTTPCookie] { [] }
++    static func setCookie(_ c: HTTPCookie) async {}
++    static func deleteCookie(_ c: HTTPCookie) async {}
++    #endif
++}
+diff --git a/Packages/AweCore/Sources/AweCore/Support/TVStubs.swift b/Packages/AweCore/Sources/AweCore/Support/TVStubs.swift
+new file mode 100644
+index 0000000..16c6601
+--- /dev/null
++++ b/Packages/AweCore/Sources/AweCore/Support/TVStubs.swift
+@@ -0,0 +1,26 @@
++// SPDX-License-Identifier: GPL-3.0-only
++// Apple TV（tvOS）：网页签名页、网页登录页、网页验证都不存在。
++// 这里给出这些模块在 tvOS 上的替身，只保留其它代码引用到的接口。
++#if os(tvOS)
++import Foundation
++
++/// 网页验证（风控人机验证）：tvOS 上没有网页可以承载，直接回报失败，由调用方按「发送失败」处理。
++enum DYPassportVerify {
++    enum Outcome: Equatable { case passed, failed(String), cancelled }
++    static var log: (String) -> Void = { _ in }
++    static func run(decision: String) async -> Outcome { .failed("Apple TV 上无法完成网页验证") }
++}
++
++/// 登录凭据的导入导出原本依赖网页存储；tvOS 用原生扫码登录，没有可导出的网页会话。
++@MainActor
++final class SessionKeeper {
++    static let shared = SessionKeeper()
++    var isOurs = false
++    private init() {}
++    func start() async {}
++    func save() async {}
++    func forget() {}
++    func export() async throws -> URL { throw AweError.failed("Apple TV 上不支持导出登录") }
++    func use(_ data: Data) async throws { throw AweError.failed("Apple TV 上不支持导入登录") }
++}
++#endif
+diff --git a/project.yml b/project.yml
+index e71c7c4..a40cdc0 100644
+--- a/project.yml
++++ b/project.yml
+@@ -3,6 +3,7 @@ options:
+   developmentLanguage: zh-Hans
+   deploymentTarget:
+     iOS: "26.0"
++    tvOS: "26.0"
+ packages:
+   AweCore:
+     path: Packages/AweCore
+@@ -53,3 +54,38 @@ targets:
+         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+         OTHER_SWIFT_FLAGS: "$(inherited) -file-prefix-map $(HOME)=~ -debug-prefix-map $(HOME)=~"
++  # Apple TV 版：同一套 AweCore 数据层，界面按大屏重写（聚焦、遥控器）。
++  AweTV:
++    type: application
++    platform: tvOS
++    sources:
++      - path: AweTV
++      - path: LICENSE
++        buildPhase: resources
++      - path: NOTICE
++        buildPhase: resources
++    dependencies:
++      - package: AweCore
++    info:
++      path: AweTV/Info.plist
++      properties:
++        CFBundleDevelopmentRegion: zh-Hans
++        CFBundleDisplayName: Awe
++        CFBundleShortVersionString: "$(MARKETING_VERSION)"
++        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
++        UILaunchScreen: {}
++        UIBackgroundModes: [audio]
++        ITSAppUsesNonExemptEncryption: false
++        NSAppTransportSecurity:
++          NSAllowsArbitraryLoads: true
++    settings:
++      base:
++        PRODUCT_BUNDLE_IDENTIFIER: com.huami.awetv
++        PRODUCT_NAME: Awe
++        MARKETING_VERSION: "1.1.2"
++        CURRENT_PROJECT_VERSION: "4"
++        SWIFT_VERSION: "5.0"
++        TARGETED_DEVICE_FAMILY: "3"
++        DEVELOPMENT_TEAM: ""
++        CODE_SIGN_STYLE: Automatic
++        OTHER_SWIFT_FLAGS: "$(inherited) -file-prefix-map $(HOME)=~ -debug-prefix-map $(HOME)=~"
+diff --git a/scripts/build-tvos.sh b/scripts/build-tvos.sh
+new file mode 100644
+index 0000000..d1c6022
+--- /dev/null
++++ b/scripts/build-tvos.sh
+@@ -0,0 +1,12 @@
++#!/bin/sh
++# 编一个没签名的 Apple TV 安装包：build/AweTV.ipa。要 Xcode 26 以上和 xcodegen
++set -e
++cd "$(dirname "$0")/.."
++xcodegen generate -q
++xcodebuild -project Awe.xcodeproj -scheme AweTV -configuration Release -destination "generic/platform=tvOS" \
++  -derivedDataPath build/derived-tv CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -quiet build
++rm -rf build/Payload build/AweTV.ipa
++mkdir -p build/Payload
++cp -R build/derived-tv/Build/Products/Release-appletvos/Awe.app build/Payload/
++(cd build && zip -qry AweTV.ipa Payload && rm -r Payload)
++echo "build/AweTV.ipa"
