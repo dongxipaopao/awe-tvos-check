@@ -51,6 +51,16 @@ jobs:
           set -o pipefail
           cd app && sh scripts/build-tvos.sh 2>&1 | tee ../build.log
 
+      # 模拟器里跑的是另一份产物（arm64-tvos-simulator），设备包放不进模拟器
+      - name: 编译模拟器版本
+        if: always()
+        shell: bash
+        run: |
+          set -o pipefail
+          cd app && xcodebuild -project Awe.xcodeproj -scheme AweTV -configuration Debug \
+            -destination 'generic/platform=tvOS Simulator' -derivedDataPath build/derived-sim \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -quiet build 2>&1 | tee ../sim-build.log
+
       # 模拟器这一步只负责收集证据：启动失败也把控制台输出、系统日志、崩溃报告和截图留下来
       - name: 模拟器启动 + 截图
         if: always()
@@ -62,7 +72,7 @@ jobs:
           if [ -z "$DEV" ]; then echo "no apple tv simulator"; exit 0; fi
           xcrun simctl boot "$DEV" || true
           xcrun simctl bootstatus "$DEV" -b || true
-          APP=app/build/derived-tv/Build/Products/Release-appletvos/Awe.app
+          APP=app/build/derived-sim/Build/Products/Debug-appletvsimulator/Awe.app
           [ -d "$APP" ] || { echo "app not built"; exit 0; }
           xcrun simctl install "$DEV" "$APP" > install.txt 2>&1 || true
           ( xcrun simctl launch --console-pty "$DEV" com.huami.awetv > console.txt 2>&1 & echo $! > launch.pid )
@@ -102,7 +112,7 @@ jobs:
         run: |
           set -x
           mkdir -p logs
-          for f in build.log launch.txt install.txt console.txt app.log; do [ -f "$f" ] && cp "$f" logs/; done
+          for f in build.log sim-build.log launch.txt install.txt console.txt app.log; do [ -f "$f" ] && cp "$f" logs/; done
           [ -d crashes ] && cp -R crashes logs/ 2>/dev/null || true
           git config user.name "ci"
           git config user.email "ci@users.noreply.github.com"
