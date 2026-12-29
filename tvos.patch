@@ -1067,7 +1067,7 @@ index 0000000..33f267f
 +}
 diff --git a/AweTV/TVTheme.swift b/AweTV/TVTheme.swift
 new file mode 100644
-index 0000000..d677201
+index 0000000..6470dc1
 --- /dev/null
 +++ b/AweTV/TVTheme.swift
 @@ -0,0 +1,139 @@
@@ -1177,10 +1177,10 @@ index 0000000..d677201
 +    static func ago(_ date: Date) -> String {
 +        let d = Date().timeIntervalSince(date)
 +        switch d {
-+        case ..<60.0: "刚刚"
-+        case ..<3600.0: "\(Int(d / 60)) 分钟前"
-+        case ..<86400.0: "\(Int(d / 3600)) 小时前"
-+        case ..<(86400.0 * 30): "\(Int(d / 86400)) 天前"
++        case ..<60.0: return "刚刚"
++        case ..<3600.0: return "\(Int(d / 60)) 分钟前"
++        case ..<86400.0: return "\(Int(d / 3600)) 小时前"
++        case ..<(86400.0 * 30): return "\(Int(d / 86400)) 天前"
 +        default:
 +            let f = DateFormatter()
 +            f.dateFormat = "yyyy-MM-dd"
