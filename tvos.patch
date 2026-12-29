@@ -2005,7 +2005,7 @@ index 0000000..acfd572
 +}
 diff --git a/Packages/AweCore/Sources/AweCore/Support/TVNativeLists.swift b/Packages/AweCore/Sources/AweCore/Support/TVNativeLists.swift
 new file mode 100644
-index 0000000..40a3144
+index 0000000..807ad79
 --- /dev/null
 +++ b/Packages/AweCore/Sources/AweCore/Support/TVNativeLists.swift
 @@ -0,0 +1,93 @@
@@ -2075,8 +2075,8 @@ index 0000000..40a3144
 +        if !uifid.isEmpty { r.setValue(uifid, forHTTPHeaderField: "uifid") }
 +        r.setValue("1", forHTTPHeaderField: "x-tt-argus")
 +        if !ck.header.isEmpty { r.setValue(ck.header, forHTTPHeaderField: "Cookie") }
-+        let (data, resp) = try await URLSession.shared.data(for: r)
-+        let status = (resp as? HTTPURLResponse)?.statusCode ?? -1
++        let (data, http) = try await URLSession.shared.data(for: r)
++        let status = (http as? HTTPURLResponse)?.statusCode ?? -1
 +        guard status == 200 else { throw DYError.blocked("HTTP \(status)") }
 +        let body = """
 +        const d = parse(raw);
