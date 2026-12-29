@@ -51,22 +51,33 @@ jobs:
           set -o pipefail
           cd app && sh scripts/build-tvos.sh 2>&1 | tee ../build.log
 
+      # 模拟器这一步只负责收集证据：启动失败也把控制台输出、系统日志、崩溃报告和截图留下来
       - name: 模拟器启动 + 截图
+        if: always()
         shell: bash
         run: |
           set -x
-          xcrun simctl list devices available | grep -i "Apple TV" | head -5
           DEV=$(xcrun simctl list devices available | grep -i "Apple TV" | head -1 | sed -n 's/.*(\([0-9A-F-]\{36\}\)) (.*/\1/p')
           echo "DEV=$DEV" >> "$GITHUB_ENV"
-          [ -n "$DEV" ] || { echo "no apple tv simulator"; exit 1; }
+          if [ -z "$DEV" ]; then echo "no apple tv simulator"; exit 0; fi
           xcrun simctl boot "$DEV" || true
           xcrun simctl bootstatus "$DEV" -b || true
           APP=app/build/derived-tv/Build/Products/Release-appletvos/Awe.app
-          xcrun simctl install "$DEV" "$APP"
-          xcrun simctl launch "$DEV" com.huami.awetv | tee launch.txt
-          sleep 15
-          xcrun simctl io "$DEV" screenshot shot-home.png
-          xcrun simctl spawn "$DEV" log show --last 2m --predicate 'process == "Awe"' > app.log 2>/dev/null || true
+          [ -d "$APP" ] || { echo "app not built"; exit 0; }
+          xcrun simctl install "$DEV" "$APP" > install.txt 2>&1 || true
+          ( xcrun simctl launch --console-pty "$DEV" com.huami.awetv > console.txt 2>&1 & echo $! > launch.pid )
+          sleep 30
+          kill "$(cat launch.pid 2>/dev/null)" 2>/dev/null || true
+          cat console.txt >> launch.txt 2>/dev/null || true
+          echo "--- launch state ---" >> launch.txt
+          xcrun simctl spawn "$DEV" launchctl list 2>/dev/null | grep -i awe >> launch.txt || true
+          xcrun simctl io "$DEV" screenshot shot-home.png || true
+          xcrun simctl spawn "$DEV" log show --last 4m --predicate 'process == "Awe"' > app.log 2>/dev/null || true
+          mkdir -p crashes
+          for d in ~/Library/Logs/DiagnosticReports "$HOME/Library/Developer/CoreSimulator/Devices/$DEV/data/Library/Logs/CrashReporter"; do
+            [ -d "$d" ] && find "$d" -name 'Awe*' -newermt '-15 minutes' -exec cp {} crashes/ \; 2>/dev/null || true
+          done
+          ls -la crashes || true
 
       # 公开仓库不放可下载的安装包：只放加密后的密文，密钥只在 agent 手里
       - name: 加密产物
@@ -91,7 +102,8 @@ jobs:
         run: |
           set -x
           mkdir -p logs
-          for f in build.log launch.txt app.log; do [ -f "$f" ] && cp "$f" logs/; done
+          for f in build.log launch.txt install.txt console.txt app.log; do [ -f "$f" ] && cp "$f" logs/; done
+          [ -d crashes ] && cp -R crashes logs/ 2>/dev/null || true
           git config user.name "ci"
           git config user.email "ci@users.noreply.github.com"
           git add -A logs
