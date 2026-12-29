@@ -1,1 +1,4 @@
+com.huami.awetv: 5912
 --- launch state ---
+5912	0	UIKitApplication:com.huami.awetv[f5f6][rb-legacy]
+5912	0	UIKitApplication:com.huami.awetv[f5f6][rb-legacy]
