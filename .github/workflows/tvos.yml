@@ -26,7 +26,6 @@ jobs:
           set -x
           xcodebuild -version
           xcodebuild -showsdks | grep -i tvos || true
-          xcodebuild -downloadPlatform tvOS || true
 
       - name: 取 Awe 源码并打补丁
         shell: bash
