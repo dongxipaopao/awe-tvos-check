@@ -1067,7 +1067,7 @@ index 0000000..33f267f
 +}
 diff --git a/AweTV/TVTheme.swift b/AweTV/TVTheme.swift
 new file mode 100644
-index 0000000..ae0a8b2
+index 0000000..d677201
 --- /dev/null
 +++ b/AweTV/TVTheme.swift
 @@ -0,0 +1,139 @@
@@ -1105,9 +1105,9 @@ index 0000000..ae0a8b2
 +struct TVCardStyle: ButtonStyle {
 +    var radius: CGFloat = 18
 +
-+    func makeBody(configuration: Configuration) -> some View { Body(configuration: configuration, radius: radius) }
++    func makeBody(configuration: Configuration) -> some View { Skin(configuration: configuration, radius: radius) }
 +
-+    private struct Body: View {
++    private struct Skin: View {
 +        let configuration: Configuration
 +        let radius: CGFloat
 +        @Environment(\.isFocused) private var focused
@@ -1130,9 +1130,9 @@ index 0000000..ae0a8b2
 +struct TVPillStyle: ButtonStyle {
 +    var active = false
 +
-+    func makeBody(configuration: Configuration) -> some View { Body(configuration: configuration, active: active) }
++    func makeBody(configuration: Configuration) -> some View { Skin(configuration: configuration, active: active) }
 +
-+    private struct Body: View {
++    private struct Skin: View {
 +        let configuration: Configuration
 +        let active: Bool
 +        @Environment(\.isFocused) private var focused
@@ -1177,10 +1177,10 @@ index 0000000..ae0a8b2
 +    static func ago(_ date: Date) -> String {
 +        let d = Date().timeIntervalSince(date)
 +        switch d {
-+        case ..<60: "刚刚"
-+        case ..<3600: "\(Int(d / 60)) 分钟前"
-+        case ..<86400: "\(Int(d / 3600)) 小时前"
-+        case ..<86400 * 30: "\(Int(d / 86400)) 天前"
++        case ..<60.0: "刚刚"
++        case ..<3600.0: "\(Int(d / 60)) 分钟前"
++        case ..<86400.0: "\(Int(d / 3600)) 小时前"
++        case ..<(86400.0 * 30): "\(Int(d / 86400)) 天前"
 +        default:
 +            let f = DateFormatter()
 +            f.dateFormat = "yyyy-MM-dd"
