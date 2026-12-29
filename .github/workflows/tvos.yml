@@ -68,24 +68,32 @@ jobs:
           xcrun simctl io "$DEV" screenshot shot-home.png
           xcrun simctl spawn "$DEV" log show --last 2m --predicate 'process == "Awe"' > app.log 2>/dev/null || true
 
-      - name: 结果写回仓库（日志 + 截图）
+      # 公开仓库不放可下载的安装包：只放加密后的密文，密钥只在 agent 手里
+      - name: 加密产物
+        if: always()
+        shell: bash
+        env:
+          IPA_KEY: ${{ secrets.IPA_KEY }}
+        run: |
+          set -x
+          mkdir -p logs
+          if [ -f app/build/AweTV.ipa ] && [ -n "$IPA_KEY" ]; then
+            openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -in app/build/AweTV.ipa -out logs/AweTV.ipa.enc -pass env:IPA_KEY
+          fi
+          if [ -f shot-home.png ] && [ -n "$IPA_KEY" ]; then
+            openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -in shot-home.png -out logs/shot-home.png.enc -pass env:IPA_KEY
+          fi
+          ls -la logs
+
+      - name: 结果写回仓库（日志 + 密文）
         if: always()
         shell: bash
         run: |
           set -x
           mkdir -p logs
-          for f in build.log launch.txt shot-home.png app.log; do [ -f "$f" ] && cp "$f" logs/; done
+          for f in build.log launch.txt app.log; do [ -f "$f" ] && cp "$f" logs/; done
           git config user.name "ci"
           git config user.email "ci@users.noreply.github.com"
           git add -A logs
           git commit -m "logs: build ${{ github.run_number }} [skip ci]" || true
           git push || true
-
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: AweTV
-          path: |
-            app/build/AweTV.ipa
-            logs/shot-home.png
-          if-no-files-found: ignore
