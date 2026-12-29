@@ -2021,7 +2021,7 @@ index 0000000..2e9ca9f
 +}
 +#endif
 diff --git a/project.yml b/project.yml
-index e71c7c4..a40cdc0 100644
+index e71c7c4..0cbcc72 100644
 --- a/project.yml
 +++ b/project.yml
 @@ -3,6 +3,7 @@ options:
@@ -2032,7 +2032,7 @@ index e71c7c4..a40cdc0 100644
  packages:
    AweCore:
      path: Packages/AweCore
-@@ -53,3 +54,38 @@ targets:
+@@ -53,3 +54,52 @@ targets:
          ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
          ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
          OTHER_SWIFT_FLAGS: "$(inherited) -file-prefix-map $(HOME)=~ -debug-prefix-map $(HOME)=~"
@@ -2071,6 +2071,20 @@ index e71c7c4..a40cdc0 100644
 +        DEVELOPMENT_TEAM: ""
 +        CODE_SIGN_STYLE: Automatic
 +        OTHER_SWIFT_FLAGS: "$(inherited) -file-prefix-map $(HOME)=~ -debug-prefix-map $(HOME)=~"
++
++schemes:
++  Awe:
++    build:
++      targets:
++        Awe: all
++    run:
++      config: Debug
++  AweTV:
++    build:
++      targets:
++        AweTV: all
++    run:
++      config: Debug
 diff --git a/scripts/build-tvos.sh b/scripts/build-tvos.sh
 new file mode 100644
 index 0000000..d1c6022
