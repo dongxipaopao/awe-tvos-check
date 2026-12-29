@@ -1771,7 +1771,7 @@ index 8cffa31..b48e4a7 100644
      }
  }
 diff --git a/Packages/AweCore/Sources/AweCore/Public/AweClient.swift b/Packages/AweCore/Sources/AweCore/Public/AweClient.swift
-index 2111290..cf85e49 100644
+index 2111290..5cb7804 100644
 --- a/Packages/AweCore/Sources/AweCore/Public/AweClient.swift
 +++ b/Packages/AweCore/Sources/AweCore/Public/AweClient.swift
 @@ -2,7 +2,9 @@
@@ -1817,6 +1817,34 @@ index 2111290..cf85e49 100644
          DYGuest.reset()
          await sessionChanged()
      }
+@@ -151,6 +161,19 @@ public final class AweClient {
+ 
+     /// 推荐。默认用 App 的推荐流，拿不到才用网页的；设置里可以直接选网页。广告直接去掉
+     public func recommended() async throws -> [Post] {
++        #if os(tvOS)
++        // 电视上没有 WebKit，网页那条路走不通，直接用 App 的推荐接口
++        var last: Error?
++        for _ in 0..<3 {
++            do {
++                let items = try await HomeFeed.posts()
++                if !items.isEmpty { return items.map(Post.init) }
++                last = DYError.bad("推荐流返回了空列表")
++            } catch { last = error }
++            try Task.checkCancellation()
++        }
++        throw last ?? DYError.bad("推荐流没有返回内容")
++        #else
+         for _ in 0..<(FeedSource.current == .app ? 2 : 0) {
+             if let items = try? await HomeFeed.posts(), !items.isEmpty { return items.map(Post.init) }
+             try Task.checkCancellation()
+@@ -162,6 +185,7 @@ public final class AweClient {
+             }
+             return []
+         }
++        #endif
+     }
+ 
+     public func following(_ cursor: String?) async throws -> Page<Post> {
 diff --git a/Packages/AweCore/Sources/AweCore/Public/LiveChat.swift b/Packages/AweCore/Sources/AweCore/Public/LiveChat.swift
 index e5279a2..cf5a54d 100644
 --- a/Packages/AweCore/Sources/AweCore/Public/LiveChat.swift
