@@ -410,10 +410,10 @@ index 0000000..8da500e
 +}
 diff --git a/AweTV/TVModel.swift b/AweTV/TVModel.swift
 new file mode 100644
-index 0000000..d82061a
+index 0000000..f2c42e7
 --- /dev/null
 +++ b/AweTV/TVModel.swift
-@@ -0,0 +1,122 @@
+@@ -0,0 +1,130 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import Foundation
@@ -438,7 +438,15 @@ index 0000000..d82061a
 +
 +    let client = AweClient.shared
 +
-+    var tab: Tab = .recommended
++    /// 启动落在哪个 tab：`simctl launch … -tvStartTab live` 这样指定，方便自动截图取证
++    var tab: Tab = {
++        switch UserDefaults.standard.string(forKey: "tvStartTab") ?? "" {
++        case "following": .following
++        case "nearby": .nearby
++        case "live": .live
++        default: .recommended
++        }
++    }()
 +    var posts: [Post] = []
 +    var rooms: [LiveRoom] = []
 +    var phase: Phase = .idle
