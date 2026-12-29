@@ -788,10 +788,10 @@ index 0000000..bf23c94
 +}
 diff --git a/AweTV/TVRootView.swift b/AweTV/TVRootView.swift
 new file mode 100644
-index 0000000..33f267f
+index 0000000..60e9717
 --- /dev/null
 +++ b/AweTV/TVRootView.swift
-@@ -0,0 +1,281 @@
+@@ -0,0 +1,294 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -804,6 +804,7 @@ index 0000000..33f267f
 +    @State private var showLogin = false
 +    @State private var showCities = false
 +    @State private var liveRoom: LiveRoom?
++    @Namespace private var tabScope
 +
 +    var body: some View {
 +        ZStack {
@@ -874,8 +875,10 @@ index 0000000..33f267f
 +                        Text(tab.rawValue)
 +                    }
 +                    .buttonStyle(TVPillStyle(active: model.tab == tab))
++                    .prefersDefaultFocus(tab == model.tab, in: tabScope)
 +                }
 +            }
++            .focusScope(tabScope)
 +
 +            Spacer(minLength: 20)
 +
@@ -983,12 +986,22 @@ index 0000000..33f267f
 +                .font(.system(size: 26))
 +                .foregroundStyle(TVPalette.dim)
 +                .multilineTextAlignment(.center)
-+            Button {
-+                Task { await model.reload() }
-+            } label: {
-+                Text("重新加载")
++            HStack(spacing: 20) {
++                if model.tab == .following, !model.isSignedIn {
++                    Button {
++                        showLogin = true
++                    } label: {
++                        Text("登录抖音")
++                    }
++                    .buttonStyle(TVPillStyle(active: true))
++                }
++                Button {
++                    Task { await model.reload() }
++                } label: {
++                    Text("重新加载")
++                }
++                .buttonStyle(TVPillStyle())
 +            }
-+            .buttonStyle(TVPillStyle())
 +        }
 +        .frame(maxWidth: .infinity, maxHeight: .infinity)
 +    }
@@ -1075,10 +1088,10 @@ index 0000000..33f267f
 +}
 diff --git a/AweTV/TVTheme.swift b/AweTV/TVTheme.swift
 new file mode 100644
-index 0000000..6470dc1
+index 0000000..95a6727
 --- /dev/null
 +++ b/AweTV/TVTheme.swift
-@@ -0,0 +1,139 @@
+@@ -0,0 +1,147 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import SwiftUI
 +
@@ -1152,13 +1165,21 @@ index 0000000..6470dc1
 +                .padding(.horizontal, 26)
 +                .padding(.vertical, 12)
 +                .background {
-+                    if focused || active {
++                    // 选中用渐变色，焦点用白色：两者同时出现也一眼能分清
++                    if active {
 +                        Capsule().fill(TVPalette.accent)
++                    } else if focused {
++                        Capsule().fill(Color.white)
 +                    } else {
 +                        Capsule().fill(Color.white.opacity(0.10))
 +                    }
 +                }
-+                .scaleEffect(focused ? 1.05 : 1)
++                .overlay {
++                    if focused, active {
++                        Capsule().strokeBorder(Color.white.opacity(0.95), lineWidth: 3)
++                    }
++                }
++                .scaleEffect(focused ? 1.06 : 1)
 +                .animation(.easeOut(duration: 0.14), value: focused)
 +        }
 +    }
