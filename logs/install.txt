@@ -1,0 +1,6 @@
+An error was encountered processing the command (domain=IXErrorDomain, code=13):
+Simulator device failed to install the application.
+Missing bundle ID.
+Underlying error (domain=IXErrorDomain, code=13):
+	Failed to get bundle ID from /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-sim/Build/Products/Debug-appletvsimulator/Awe.app
+	Missing bundle ID.
