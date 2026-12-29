@@ -1771,7 +1771,7 @@ index 8cffa31..b48e4a7 100644
      }
  }
 diff --git a/Packages/AweCore/Sources/AweCore/Public/AweClient.swift b/Packages/AweCore/Sources/AweCore/Public/AweClient.swift
-index 2111290..5cb7804 100644
+index 2111290..ecc1b99 100644
 --- a/Packages/AweCore/Sources/AweCore/Public/AweClient.swift
 +++ b/Packages/AweCore/Sources/AweCore/Public/AweClient.swift
 @@ -2,7 +2,9 @@
@@ -1837,7 +1837,7 @@ index 2111290..5cb7804 100644
          for _ in 0..<(FeedSource.current == .app ? 2 : 0) {
              if let items = try? await HomeFeed.posts(), !items.isEmpty { return items.map(Post.init) }
              try Task.checkCancellation()
-@@ -162,6 +185,7 @@ public final class AweClient {
+@@ -162,10 +185,15 @@ public final class AweClient {
              }
              return []
          }
@@ -1845,6 +1845,29 @@ index 2111290..5cb7804 100644
      }
  
      public func following(_ cursor: String?) async throws -> Page<Post> {
++        #if os(tvOS)
++        return try await wrap { Self.page(try await TVNativeLists.following(cursor: cursor ?? "0")) }
++        #else
+         try await wrap { Self.page(try await self.bridge.followFeed(cursor: cursor ?? "0")) }
++        #endif
+     }
+ 
+     public func post(_ id: String) async throws -> Post { try await wrap { Post(try await self.bridge.awemeDetail(id)) } }
+@@ -329,10 +357,14 @@ public final class AweClient {
+     // MARK: 直播
+ 
+     public func liveRooms(reset: Bool) async throws -> [LiveRoom] {
++        #if os(tvOS)
++        return try await wrap { try await TVNativeLists.live().map(LiveRoom.init) }
++        #else
+         try await wrap {
+             await DYGuest.ensure()
+             return try await self.bridge.fetchLive(reset: reset).filter { !$0.isAudioOnly }.map(LiveRoom.init)
+         }
++        #endif
+     }
+ 
+     /// 直播排成一条流来刷：每页是一个直播间的画面，点进去才是直播间
 diff --git a/Packages/AweCore/Sources/AweCore/Public/LiveChat.swift b/Packages/AweCore/Sources/AweCore/Public/LiveChat.swift
 index e5279a2..cf5a54d 100644
 --- a/Packages/AweCore/Sources/AweCore/Public/LiveChat.swift
@@ -1980,6 +2003,87 @@ index 0000000..acfd572
 +    static func deleteCookie(_ c: HTTPCookie) async {}
 +    #endif
 +}
+diff --git a/Packages/AweCore/Sources/AweCore/Support/TVNativeLists.swift b/Packages/AweCore/Sources/AweCore/Support/TVNativeLists.swift
+new file mode 100644
+index 0000000..a299a0f
+--- /dev/null
++++ b/Packages/AweCore/Sources/AweCore/Support/TVNativeLists.swift
+@@ -0,0 +1,75 @@
++// SPDX-License-Identifier: GPL-3.0-only
++#if os(tvOS)
++import Foundation
++
++/// 电视上没有 WebKit，网页桥走不了。关注流和直播列表改成原生签名直连：
++/// 参数照抄网页版，a_bogus 由 Swift 自己算，cookie 用 App 自己那份（扫码登录拿到的）。
++enum TVNativeLists {
++    private struct FollowPage: Decodable {
++        let status: Int
++        let items: [DYAweme]
++        let cursor: String
++        let hasMore: Bool
++    }
++
++    /// 关注流。没登录会抛 noLogin，界面上提示去登录
++    static func following(cursor: String) async throws -> (items: [DYAweme], cursor: String, hasMore: Bool) {
++        let r = try await DYNative.get("/aweme/v1/web/follow/feed/",
++                                       [("cursor", cursor), ("level", "1"), ("count", "20"),
++                                        ("pull_type", cursor == "0" ? "0" : "2")],
++                                       referer: "https://www.douyin.com/", needsLogin: true)
++        guard r.status == 200 else { throw DYError.blocked("HTTP \(r.status)") }
++        let body = """
++        const d = parse(raw) || {};
++        const arr = (d.data || []).map(x => x && (x.aweme || x.aweme_info)).filter(Boolean);
++        return JSON.stringify({ status: (typeof d.status_code === 'number' ? d.status_code : 0), items: arr.map(mapA),
++          cursor: String(d.cursor ?? 0), hasMore: !!d.has_more });
++        """
++        guard let json = await AppFeed.tidy(r.data, body) else { throw DYError.bad("关注流没有返回内容") }
++        let page = try JSONDecoder().decode(FollowPage.self, from: Data(json.utf8))
++        DYLiveModel.log("DDFOLLOW status=\(page.status) 作品=\(page.items.count) \(r.data.count / 1024)KB")
++        if page.items.isEmpty, page.status != 0 { throw DYError.bad("关注流返回 \(page.status)") }
++        return (page.items, page.cursor, page.hasMore)
++    }
++
++    /// 直播列表：live.douyin.com/webcast/feed/，不登录也能拿
++    static func live() async throws -> [DYLiveRoom] {
++        let now = String(Int(Date().timeIntervalSince1970))
++        let extra: [(String, String)] = [
++            ("aid", "6383"), ("app_name", "douyin_web"), ("live_id", "1"), ("device_platform", "web"),
++            ("language", "zh-CN"), ("enter_from", "link_share"), ("cookie_enabled", "true"),
++            ("screen_width", "1440"), ("screen_height", "900"), ("browser_language", "zh-CN"),
++            ("browser_platform", "MacIntel"), ("browser_name", "Safari"), ("browser_version", "26.0"),
++            ("os_name", "Mac OS"), ("os_version", "10.15.7"), ("channel", "channel_pc_web"),
++            ("request_tag_from", "web"), ("need_map", "1"), ("liveid", "1"), ("is_draw", "1"),
++            ("inner_from_drawer", "0"), ("custom_count", "20"), ("action", "load_more"),
++            ("action_type", "loadmore"), ("enter_source", "web_homepage_hot_web_live_card"),
++            ("source_key", "web_homepage_hot_web_live_card"), ("is_ssr", "true"), ("maxtime", now),
++        ]
++        let r = try await DYNative.get("/webcast/feed/", extra, referer: "https://live.douyin.com/",
++                                       base: "https://live.douyin.com")
++        guard r.status == 200 else { throw DYError.blocked("HTTP \(r.status)") }
++        let body = """
++        const d = parse(raw);
++        if (!d || !Array.isArray(d.data)) return JSON.stringify({ status: 403, items: [] });
++        const items = d.data.filter(it => it && it.type === 1 && it.data && it.data.stream_url).map(it => {
++          const room = it.data, su = room.stream_url || {}, o = room.owner || {};
++          return { id: String(room.id_str || room.id), webRid: String(it.web_rid || o.web_rid || ''),
++            title: room.title || '', owner: o.nickname || '', avatar: first(o.avatar_thumb), cover: first(room.cover),
++            ownerSec: o.sec_uid || null, ownerUID: o.id_str || (o.id ? String(o.id) : null),
++            ownerFollow: (o.follow_info && o.follow_info.follow_status) || 0,
++            viewers: (room.stats && room.stats.user_count_str) || room.user_count_str || '',
++            hls: su.hls_pull_url_map || {}, flv: compatibleLiveFLV(su),
++            portrait: su.stream_orientation !== 2, def: su.default_resolution || null };
++        }).filter(x => Object.keys(x.hls).length > 0 || Object.keys(x.flv).length > 0);
++        return JSON.stringify({ status: 200, items });
++        """
++        guard let json = await AppFeed.tidy(r.data, body) else { throw DYError.bad("直播列表没有返回内容") }
++        struct Resp: Decodable { let status: Int; let items: [DYLiveRoom] }
++        let resp = try JSONDecoder().decode(Resp.self, from: Data(json.utf8))
++        DYLiveModel.log("DDLIVE status=\(resp.status) 房间=\(resp.items.count) \(r.data.count / 1024)KB")
++        if resp.items.isEmpty, resp.status != 200 { throw DYError.bad("直播列表返回 \(resp.status)") }
++        return resp.items.filter { !$0.isAudioOnly }
++    }
++}
++#endif
 diff --git a/Packages/AweCore/Sources/AweCore/Support/TVStubs.swift b/Packages/AweCore/Sources/AweCore/Support/TVStubs.swift
 new file mode 100644
 index 0000000..2e9ca9f
