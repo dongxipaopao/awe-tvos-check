@@ -2005,10 +2005,10 @@ index 0000000..acfd572
 +}
 diff --git a/Packages/AweCore/Sources/AweCore/Support/TVNativeLists.swift b/Packages/AweCore/Sources/AweCore/Support/TVNativeLists.swift
 new file mode 100644
-index 0000000..a299a0f
+index 0000000..40a3144
 --- /dev/null
 +++ b/Packages/AweCore/Sources/AweCore/Support/TVNativeLists.swift
-@@ -0,0 +1,75 @@
+@@ -0,0 +1,93 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +#if os(tvOS)
 +import Foundation
@@ -2043,10 +2043,11 @@ index 0000000..a299a0f
 +        return (page.items, page.cursor, page.hasMore)
 +    }
 +
-+    /// 直播列表：live.douyin.com/webcast/feed/，不登录也能拿
++    /// 直播列表：live.douyin.com/webcast/feed/，不登录也能拿。
++    /// 这个域名要自己一套参数（不能叠 www 的公共参数，重复键会被服务端认错），所以自己签、自己发
 +    static func live() async throws -> [DYLiveRoom] {
 +        let now = String(Int(Date().timeIntervalSince1970))
-+        let extra: [(String, String)] = [
++        var pairs: [(String, String)] = [
 +            ("aid", "6383"), ("app_name", "douyin_web"), ("live_id", "1"), ("device_platform", "web"),
 +            ("language", "zh-CN"), ("enter_from", "link_share"), ("cookie_enabled", "true"),
 +            ("screen_width", "1440"), ("screen_height", "900"), ("browser_language", "zh-CN"),
@@ -2057,9 +2058,26 @@ index 0000000..a299a0f
 +            ("action_type", "loadmore"), ("enter_source", "web_homepage_hot_web_live_card"),
 +            ("source_key", "web_homepage_hot_web_live_card"), ("is_ssr", "true"), ("maxtime", now),
 +        ]
-+        let r = try await DYNative.get("/webcast/feed/", extra, referer: "https://live.douyin.com/",
-+                                       base: "https://live.douyin.com")
-+        guard r.status == 200 else { throw DYError.blocked("HTTP \(r.status)") }
++        let ck = await DYNativeCookies.load()
++        if let ms = ck.map["msToken"], !ms.isEmpty { pairs.append(("msToken", ms)) }
++        let uifid = ck.map["UIFID"] ?? ck.map["UIFID_TEMP"] ?? ""
++        if !uifid.isEmpty { pairs.append(("uifid", uifid)) }
++        if let fp = ck.map["s_v_web_id"], !fp.isEmpty { pairs.append(("verifyFp", fp)); pairs.append(("fp", fp)) }
++        let qs = DYNative.query(pairs)
++        let ua = await DYNative.userAgent
++        let base = "https://live.douyin.com"
++        let url = URL(string: base + "/webcast/feed/?" + qs + "&a_bogus=" + DYNative.enc(DYABogus.sign(query: qs, userAgent: ua)))!
++        var r = URLRequest(url: url)
++        r.setValue(ua, forHTTPHeaderField: "User-Agent")
++        r.setValue("application/json, text/plain, */*", forHTTPHeaderField: "Accept")
++        r.setValue(base + "/", forHTTPHeaderField: "Referer")
++        r.setValue(base, forHTTPHeaderField: "Origin")
++        if !uifid.isEmpty { r.setValue(uifid, forHTTPHeaderField: "uifid") }
++        r.setValue("1", forHTTPHeaderField: "x-tt-argus")
++        if !ck.header.isEmpty { r.setValue(ck.header, forHTTPHeaderField: "Cookie") }
++        let (data, resp) = try await URLSession.shared.data(for: r)
++        let status = (resp as? HTTPURLResponse)?.statusCode ?? -1
++        guard status == 200 else { throw DYError.blocked("HTTP \(status)") }
 +        let body = """
 +        const d = parse(raw);
 +        if (!d || !Array.isArray(d.data)) return JSON.stringify({ status: 403, items: [] });
@@ -2075,10 +2093,10 @@ index 0000000..a299a0f
 +        }).filter(x => Object.keys(x.hls).length > 0 || Object.keys(x.flv).length > 0);
 +        return JSON.stringify({ status: 200, items });
 +        """
-+        guard let json = await AppFeed.tidy(r.data, body) else { throw DYError.bad("直播列表没有返回内容") }
++        guard let json = await AppFeed.tidy(data, body) else { throw DYError.bad("直播列表没有返回内容") }
 +        struct Resp: Decodable { let status: Int; let items: [DYLiveRoom] }
 +        let resp = try JSONDecoder().decode(Resp.self, from: Data(json.utf8))
-+        DYLiveModel.log("DDLIVE status=\(resp.status) 房间=\(resp.items.count) \(r.data.count / 1024)KB")
++        DYLiveModel.log("DDLIVE status=\(resp.status) 房间=\(resp.items.count) \(data.count / 1024)KB")
 +        if resp.items.isEmpty, resp.status != 200 { throw DYError.bad("直播列表返回 \(resp.status)") }
 +        return resp.items.filter { !$0.isAudioOnly }
 +    }
