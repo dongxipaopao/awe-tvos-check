@@ -13,360 +13,6 @@
         let script = "(function (raw) {" + DouyinBridge.requestJS + "\n" + body + "})"
                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                      await 
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:804:13: warning: initialization of immutable value 'd' was never used; consider replacing with assignment to '_' or removing it
-        let d = try? await call(Self.watchJS, args: [
-        ~~~~^
-        _
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:733:28: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-            defer { e.lock.lock(); e.pumping = false; e.lock.unlock() }
-                           ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:733:62: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-            defer { e.lock.lock(); e.pumping = false; e.lock.unlock() }
-                                                             ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:740:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                e.lock.lock()
-                       ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:741:78: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                guard let total = e.total, let shape = e.shape else { e.lock.unlock(); return }
-                                                                             ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:759:24: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                e.lock.unlock()
-                       ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:766:28: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                    e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock()
-                           ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:766:81: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                    e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock()
-                                                                                ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:770:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock()
-                       ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:770:77: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock()
-                                                                            ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:782:20: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-            e.lock.lock()
-                   ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:783:53: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-            guard let total = e.total else { e.lock.unlock(); return false }
-                                                    ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:784:36: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-            if e.complete { e.lock.unlock(); return true }
-                                   ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:792:20: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-            e.lock.unlock()
-                   ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:794:28: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-            defer { e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock() }
-                           ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:794:81: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-            defer { e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock() }
-                                                                                ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:809:20: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-            e.lock.lock()
-                   ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:810:53: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-            guard let total = e.total else { e.lock.unlock(); return }
-                                                    ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:813:39: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-            if need >= limit { e.lock.unlock(); return }
-                                      ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:819:20: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-            e.lock.unlock()
-                   ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:822:28: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-            defer { e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock() }
-                           ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:822:81: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-            defer { e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock() }
-                                                                                ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:833:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-            self?.lock.lock(); self?.tasks[key] = nil; self?.lock.unlock()
-                       ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:833:67: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-            self?.lock.lock(); self?.tasks[key] = nil; self?.lock.unlock()
-                                                                  ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:903:20: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-            e.lock.lock(); let shape = e.shape; e.lock.unlock()
-                   ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:903:56: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-            e.lock.lock(); let shape = e.shape; e.lock.unlock()
-                                                       ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:906:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                e.lock.lock(); e.windows = Array((e.windows + [DYStreamPlan.jumpWindow(from: cursor, shape: shape)]).suffix(4)); e.lock.unlock()
-                       ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:906:137: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                e.lock.lock(); e.windows = Array((e.windows + [DYStreamPlan.jumpWindow(from: cursor, shape: shape)]).suffix(4)); e.lock.unlock()
-                                                                                                                                        ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:926:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                e.lock.lock()
-                       ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:928:24: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                e.lock.unlock()
-                       ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:931:28: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                    e.lock.lock(); let d = e.read(cursor, n); e.lock.unlock()
-                           ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:931:70: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                    e.lock.lock(); let d = e.read(cursor, n); e.lock.unlock()
-                                                                     ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:948:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                e.lock.lock()
-                       ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:950:28: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                    e.lock.unlock()
-                           ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:986:24: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                e.lock.unlock()
-                       ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:990:28: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                    e.lock.lock()
-                           ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:992:28: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                    e.lock.unlock()
-                           ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:999:32: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                        e.lock.lock(); e.windows = Array((e.windows + [DYStreamPlan.jumpWindow(from: cursor, shape: shape)]).suffix(4)); e.lock.unlock()
-                               ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:999:145: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                        e.lock.lock(); e.windows = Array((e.windows + [DYStreamPlan.jumpWindow(from: cursor, shape: shape)]).suffix(4)); e.lock.unlock()
-                                                                                                                                                ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1024:32: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                defer { e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock() }
-                               ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1024:85: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                defer { e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock() }
-                                                                                    ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1059:16: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-        e.lock.lock()
-               ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1060:36: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-        if e.total != nil { e.lock.unlock(); return }
-                                   ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1066:16: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-        e.lock.unlock()
-               ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1068:20: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-            e.lock.lock(); if e.infoTask == t { e.infoTask = nil }; e.lock.unlock()
-                   ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1068:76: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-            e.lock.lock(); if e.infoTask == t { e.infoTask = nil }; e.lock.unlock()
-                                                                           ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1100:16: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-        e.lock.lock()
-               ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1106:16: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-        e.lock.unlock()
-               ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1138:54: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                    if target == e.resolved { e.lock.lock(); e.resolved = nil; e.lock.unlock() }
-                                                     ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1138:87: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                    if target == e.resolved { e.lock.lock(); e.resolved = nil; e.lock.unlock() }
-                                                                                      ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1151:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                e.lock.lock()
-                       ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1155:24: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                e.lock.unlock()
-                       ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1175:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                e.lock.lock(); e.saveMeta(); e.closeWriter(); e.lock.unlock()
-                       ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1175:70: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                e.lock.lock(); e.saveMeta(); e.closeWriter(); e.lock.unlock()
-                                                                     ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1179:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                e.lock.lock(); e.saveMeta(); e.closeWriter(); e.lock.unlock()
-                       ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1179:70: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                e.lock.lock(); e.saveMeta(); e.closeWriter(); e.lock.unlock()
-                                                                     ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1184:50: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                if target == e.resolved { e.lock.lock(); e.resolved = nil; e.lock.unlock() }
-                                                 ^
-Foundation.NSLock.lock:2:11: note: 'lock()' declared here
-open func lock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1184:83: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
-                if target == e.resolved { e.lock.lock(); e.resolved = nil; e.lock.unlock() }
-                                                                                  ^
-Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
-open func unlock()}
-          ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Support/Diagnostics.swift:13:5: warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type 'DateFormatter', consider removing it
-    nonisolated(unsafe) private static let clock: DateFormatter = {
-    ^~~~~~~~~~~~~~~~~~~~
-    
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Support/Diagnostics.swift:50:5: warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type '[(NSRegularExpression, String)]', consider removing it
-    nonisolated(unsafe) private static let secrets: [(NSRegularExpression, String)] = [
-    ^~~~~~~~~~~~~~~~~~~~
-    
 /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift:298:37: warning: capture of 's' with non-Sendable type 'PlayerPool.Slot?' in a '@Sendable' closure
                 guard let self, let s, s.postID == self.currentID, !s.leads else { return }
                                     ^
@@ -387,18 +33,6 @@ open func unlock()}
     nonisolated(unsafe) private static let secrets: [(NSRegularExpression, String)] = [
     ^~~~~~~~~~~~~~~~~~~~
     
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift:298:37: warning: capture of 's' with non-Sendable type 'PlayerPool.Slot?' in a '@Sendable' closure
-                guard let self, let s, s.postID == self.currentID, !s.leads else { return }
-                                    ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift:38:25: note: class 'Slot' does not conform to the 'Sendable' protocol
-    private final class Slot {
-                        ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Resume.swift:22:54: warning: main actor-isolated static property 'file' can not be referenced from a Sendable closure
-            try? JSONEncoder().encode(all).write(to: file, options: .atomic)
-                                                     ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Resume.swift:7:24: note: static property declared here
-    private static let file = URL.applicationSupportDirectory.appending(path: "seen.json")
-                       ^
 /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Support/Diagnostics.swift:13:5: warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type 'DateFormatter', consider removing it
     nonisolated(unsafe) private static let clock: DateFormatter = {
     ^~~~~~~~~~~~~~~~~~~~
@@ -760,6 +394,372 @@ open func unlock()}
         let script = "(function (raw) {" + DouyinBridge.requestJS + "\n" + body + "})"
                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                      await 
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:804:13: warning: initialization of immutable value 'd' was never used; consider replacing with assignment to '_' or removing it
+        let d = try? await call(Self.watchJS, args: [
+        ~~~~^
+        _
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:733:28: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            defer { e.lock.lock(); e.pumping = false; e.lock.unlock() }
+                           ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:733:62: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            defer { e.lock.lock(); e.pumping = false; e.lock.unlock() }
+                                                             ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:740:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.lock()
+                       ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:741:78: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                guard let total = e.total, let shape = e.shape else { e.lock.unlock(); return }
+                                                                             ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:759:24: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.unlock()
+                       ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:766:28: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                    e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock()
+                           ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:766:81: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                    e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock()
+                                                                                ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:770:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock()
+                       ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:770:77: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock()
+                                                                            ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:782:20: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            e.lock.lock()
+                   ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:783:53: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            guard let total = e.total else { e.lock.unlock(); return false }
+                                                    ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:784:36: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            if e.complete { e.lock.unlock(); return true }
+                                   ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:792:20: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            e.lock.unlock()
+                   ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:794:28: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            defer { e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock() }
+                           ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:794:81: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            defer { e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock() }
+                                                                                ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:809:20: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            e.lock.lock()
+                   ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:810:53: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            guard let total = e.total else { e.lock.unlock(); return }
+                                                    ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:813:39: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            if need >= limit { e.lock.unlock(); return }
+                                      ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:819:20: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            e.lock.unlock()
+                   ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:822:28: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            defer { e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock() }
+                           ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:822:81: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            defer { e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock() }
+                                                                                ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:833:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            self?.lock.lock(); self?.tasks[key] = nil; self?.lock.unlock()
+                       ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:833:67: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            self?.lock.lock(); self?.tasks[key] = nil; self?.lock.unlock()
+                                                                  ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:903:20: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            e.lock.lock(); let shape = e.shape; e.lock.unlock()
+                   ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:903:56: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            e.lock.lock(); let shape = e.shape; e.lock.unlock()
+                                                       ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:906:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.lock(); e.windows = Array((e.windows + [DYStreamPlan.jumpWindow(from: cursor, shape: shape)]).suffix(4)); e.lock.unlock()
+                       ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:906:137: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.lock(); e.windows = Array((e.windows + [DYStreamPlan.jumpWindow(from: cursor, shape: shape)]).suffix(4)); e.lock.unlock()
+                                                                                                                                        ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:926:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.lock()
+                       ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:928:24: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.unlock()
+                       ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:931:28: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                    e.lock.lock(); let d = e.read(cursor, n); e.lock.unlock()
+                           ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:931:70: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                    e.lock.lock(); let d = e.read(cursor, n); e.lock.unlock()
+                                                                     ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:948:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.lock()
+                       ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:950:28: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                    e.lock.unlock()
+                           ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:986:24: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.unlock()
+                       ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:990:28: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                    e.lock.lock()
+                           ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:992:28: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                    e.lock.unlock()
+                           ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:999:32: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                        e.lock.lock(); e.windows = Array((e.windows + [DYStreamPlan.jumpWindow(from: cursor, shape: shape)]).suffix(4)); e.lock.unlock()
+                               ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:999:145: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                        e.lock.lock(); e.windows = Array((e.windows + [DYStreamPlan.jumpWindow(from: cursor, shape: shape)]).suffix(4)); e.lock.unlock()
+                                                                                                                                                ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1024:32: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                defer { e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock() }
+                               ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1024:85: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                defer { e.lock.lock(); e.inflight.removeAll { $0 == fetch }; e.lock.unlock() }
+                                                                                    ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1059:16: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+        e.lock.lock()
+               ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1060:36: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+        if e.total != nil { e.lock.unlock(); return }
+                                   ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1066:16: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+        e.lock.unlock()
+               ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1068:20: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            e.lock.lock(); if e.infoTask == t { e.infoTask = nil }; e.lock.unlock()
+                   ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1068:76: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            e.lock.lock(); if e.infoTask == t { e.infoTask = nil }; e.lock.unlock()
+                                                                           ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1100:16: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+        e.lock.lock()
+               ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1106:16: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+        e.lock.unlock()
+               ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1138:54: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                    if target == e.resolved { e.lock.lock(); e.resolved = nil; e.lock.unlock() }
+                                                     ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1138:87: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                    if target == e.resolved { e.lock.lock(); e.resolved = nil; e.lock.unlock() }
+                                                                                      ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1151:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.lock()
+                       ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1155:24: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.unlock()
+                       ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1175:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.lock(); e.saveMeta(); e.closeWriter(); e.lock.unlock()
+                       ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1175:70: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.lock(); e.saveMeta(); e.closeWriter(); e.lock.unlock()
+                                                                     ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1179:24: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.lock(); e.saveMeta(); e.closeWriter(); e.lock.unlock()
+                       ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1179:70: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                e.lock.lock(); e.saveMeta(); e.closeWriter(); e.lock.unlock()
+                                                                     ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1184:50: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                if target == e.resolved { e.lock.lock(); e.resolved = nil; e.lock.unlock() }
+                                                 ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Media/DYStreamCache.swift:1184:83: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+                if target == e.resolved { e.lock.lock(); e.resolved = nil; e.lock.unlock() }
+                                                                                  ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift:298:37: warning: capture of 's' with non-Sendable type 'PlayerPool.Slot?' in a '@Sendable' closure
+                guard let self, let s, s.postID == self.currentID, !s.leads else { return }
+                                    ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift:38:25: note: class 'Slot' does not conform to the 'Sendable' protocol
+    private final class Slot {
+                        ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Resume.swift:22:54: warning: main actor-isolated static property 'file' can not be referenced from a Sendable closure
+            try? JSONEncoder().encode(all).write(to: file, options: .atomic)
+                                                     ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Resume.swift:7:24: note: static property declared here
+    private static let file = URL.applicationSupportDirectory.appending(path: "seen.json")
+                       ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Support/Diagnostics.swift:13:5: warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type 'DateFormatter', consider removing it
+    nonisolated(unsafe) private static let clock: DateFormatter = {
+    ^~~~~~~~~~~~~~~~~~~~
+    
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Support/Diagnostics.swift:50:5: warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type '[(NSRegularExpression, String)]', consider removing it
+    nonisolated(unsafe) private static let secrets: [(NSRegularExpression, String)] = [
+    ^~~~~~~~~~~~~~~~~~~~
+    
 /Users/runner/work/awe-tvos-check/awe-tvos-check/app/AweTV/TVLive.swift:61:20: warning: value 'url' was defined but never used; consider replacing with boolean test
             if let url = playing.streams.first {
                ~~~~^~~~~~
