@@ -93,6 +93,29 @@ jobs:
             xcrun simctl io "$DEV" screenshot "shot-$name.png" || true
             xcrun simctl spawn "$DEV" launchctl list 2>/dev/null | grep -i awe >> launch.txt || true
           done
+
+          # 播放页：打开第一条 → 截图；再试一次用方向键（模拟器会把方向键当遥控器）
+          xcrun simctl terminate "$DEV" com.huami.awetv >/dev/null 2>&1 || true
+          sleep 2
+          xcrun simctl launch "$DEV" com.huami.awetv -tvStartTab recommended -tvOpenPlayer 1 >> launch.txt 2>&1 || true
+          sleep 22
+          xcrun simctl io "$DEV" screenshot shot-player.png || true
+          osascript -e 'tell application "Simulator" to activate' >/dev/null 2>&1 || true
+          sleep 1
+          for i in 1 2; do
+            osascript -e 'tell application "System Events" to key code 125' >/dev/null 2>&1 || true
+            sleep 2
+          done
+          sleep 2
+          xcrun simctl io "$DEV" screenshot shot-player-key.png || true
+
+          # 同一条代码路径的确定性证据：启动后自己往下翻两条
+          xcrun simctl terminate "$DEV" com.huami.awetv >/dev/null 2>&1 || true
+          sleep 2
+          xcrun simctl launch "$DEV" com.huami.awetv -tvStartTab recommended -tvOpenPlayer 1 -tvPlayerSteps 2 >> launch.txt 2>&1 || true
+          sleep 34
+          xcrun simctl io "$DEV" screenshot shot-player-next.png || true
+          xcrun simctl spawn "$DEV" launchctl list 2>/dev/null | grep -i awe >> launch.txt || true
           xcrun simctl spawn "$DEV" log show --last 4m --predicate 'process == "Awe"' > app.log 2>/dev/null || true
           mkdir -p crashes
           for d in ~/Library/Logs/DiagnosticReports "$HOME/Library/Developer/CoreSimulator/Devices/$DEV/data/Library/Logs/CrashReporter"; do
