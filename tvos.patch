@@ -410,10 +410,10 @@ index 0000000..8da500e
 +}
 diff --git a/AweTV/TVModel.swift b/AweTV/TVModel.swift
 new file mode 100644
-index 0000000..3d84cf6
+index 0000000..affb442
 --- /dev/null
 +++ b/AweTV/TVModel.swift
-@@ -0,0 +1,196 @@
+@@ -0,0 +1,203 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import Foundation
@@ -503,6 +503,13 @@ index 0000000..3d84cf6
 +        } catch {
 +            phase = .failed(Self.text(error))
 +        }
++    }
++
++    /// 播放页翻到下一条到头时，再要一批新的（返回这一批里新增的）
++    func loadMorePosts() async -> [Post] {
++        let before = Set(posts.map(\.id))
++        await loadMore()
++        return posts.filter { !before.contains($0.id) }
 +    }
 +
 +    /// 往下翻一页。四条流都支持：推荐每批换一批、关注按游标、同城每批换一批、直播换 maxtime
@@ -612,19 +619,20 @@ index 0000000..3d84cf6
 +}
 diff --git a/AweTV/TVPlayerScreen.swift b/AweTV/TVPlayerScreen.swift
 new file mode 100644
-index 0000000..bf23c94
+index 0000000..d75d03a
 --- /dev/null
 +++ b/AweTV/TVPlayerScreen.swift
-@@ -0,0 +1,236 @@
+@@ -0,0 +1,291 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
 +
 +/// 全屏看一条：上下一条、暂停、评论、点赞收藏关注。遥控器上下左右选按钮，播放/暂停键直接控制播放。
 +struct TVPlayerScreen: View {
-+    let posts: [Post]
 +    let onClose: () -> Void
++    let onLoadMore: @MainActor () async -> [Post]
 +
++    @State private var items: [Post]
 +    @State private var index: Int
 +    @State private var pool = PlayerPool()
 +    @State private var showComments = false
@@ -632,14 +640,22 @@ index 0000000..bf23c94
 +    @State private var collected = Set<String>()
 +    @State private var followed = Set<String>()
 +    @State private var hint = ""
++    @State private var pendingMore = false
++    @FocusState private var focus: Field?
++    @Namespace private var playerScope
 +
-+    init(posts: [Post], start: Int, onClose: @escaping () -> Void) {
-+        self.posts = posts
++    /// 整屏是一块可聚焦区域：遥控器上/下就是抖音的「滑下一条」，不用先找按钮
++    private enum Field: Hashable { case surface }
++
++    init(posts: [Post], start: Int, onClose: @escaping () -> Void,
++         onLoadMore: @escaping @MainActor () async -> [Post] = { [] }) {
 +        self.onClose = onClose
++        self.onLoadMore = onLoadMore
++        _items = State(initialValue: posts)
 +        _index = State(initialValue: max(0, min(start, posts.count - 1)))
 +    }
 +
-+    private var post: Post { posts[min(max(index, 0), posts.count - 1)] }
++    private var post: Post { items[min(max(index, 0), items.count - 1)] }
 +    private var isLiked: Bool { post.isLiked != liked.contains(post.id) }
 +    private var isCollected: Bool { post.isCollected != collected.contains(post.id) }
 +    private var isFollowed: Bool { post.author.isFollowed != followed.contains(post.author.id) }
@@ -649,6 +665,16 @@ index 0000000..bf23c94
 +            Color.black.ignoresSafeArea()
 +
 +            TVVideoSurfaceView(pool: pool, id: post.id)
++                .ignoresSafeArea()
++
++            // 透明的聚焦层：遥控器上下 = 上一条/下一条，按下 = 暂停/继续
++            Color.clear
++                .contentShape(Rectangle())
++                .focusable()
++                .focused($focus, equals: .surface)
++                .prefersDefaultFocus(true, in: playerScope)
++                .onMoveCommand { direction in swipe(direction) }
++                .onTapGesture { pool.togglePause() }
 +                .ignoresSafeArea()
 +
 +            LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .center, endPoint: .bottom)
@@ -677,12 +703,14 @@ index 0000000..bf23c94
 +                .ignoresSafeArea()
 +            }
 +        }
++        .focusScope(playerScope)
 +        .task(id: post.id) {
 +            pool.focus(post)
-+            let near = posts[max(0, index - 1)...min(posts.count - 1, index + 1)]
++            let near = items[max(0, index - 1)...min(items.count - 1, index + 1)]
 +            pool.prepare(near: Array(near))
 +            AweClient.shared.reportWatching(post, previousSeen: false)
 +        }
++        .task { await autoStep() }
 +        .onDisappear { pool.stop() }
 +        .onPlayPauseCommand { pool.togglePause() }
 +        .onExitCommand {
@@ -810,10 +838,44 @@ index 0000000..bf23c94
 +
 +    // MARK: 操作
 +
++    /// 遥控器上下：-1 上一条，+1 下一条。到末尾就去要新的一批
++    private func swipe(_ direction: MoveCommandDirection) {
++        switch direction {
++        case .up: step(-1)
++        case .down: step(1)
++        default: break
++        }
++    }
++
 +    private func step(_ delta: Int) {
 +        let next = index + delta
-+        guard posts.indices.contains(next) else { return }
-+        index = next
++        if items.indices.contains(next) {
++            index = next
++            flash(delta > 0 ? "下一条 \(next + 1)/\(items.count)" : "上一条 \(next + 1)/\(items.count)")
++            return
++        }
++        guard delta > 0, !pendingMore else { return }
++        pendingMore = true
++        Task {
++            defer { pendingMore = false }
++            let known = Set(items.map(\.id))
++            let more = await onLoadMore()
++            let fresh = more.filter { !known.contains($0.id) }
++            guard !fresh.isEmpty else { flash("没有更多了"); return }
++            items += fresh
++            index = min(index + 1, items.count - 1)
++            flash("下一条 \(index + 1)/\(items.count)")
++        }
++    }
++
++    /// 自动截图取证用：-tvPlayerSteps N 时自己往下翻 N 条（走的是同一个 step）
++    private func autoStep() async {
++        let n = UserDefaults.standard.integer(forKey: "tvPlayerSteps")
++        guard n > 0 else { return }
++        for _ in 0..<n {
++            try? await Task.sleep(for: .seconds(4))
++            step(1)
++        }
 +    }
 +
 +    private func flash(_ text: String) {
@@ -854,10 +916,10 @@ index 0000000..bf23c94
 +}
 diff --git a/AweTV/TVRootView.swift b/AweTV/TVRootView.swift
 new file mode 100644
-index 0000000..399fb08
+index 0000000..f85838c
 --- /dev/null
 +++ b/AweTV/TVRootView.swift
-@@ -0,0 +1,349 @@
+@@ -0,0 +1,358 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -885,7 +947,9 @@ index 0000000..399fb08
 +            .padding(.bottom, 48)
 +
 +            if let index = playingIndex {
-+                TVPlayerScreen(posts: playing, start: index) { playingIndex = nil }
++                TVPlayerScreen(posts: playing, start: index,
++                               onClose: { playingIndex = nil },
++                               onLoadMore: { await model.loadMorePosts() })
 +                    .transition(.opacity)
 +            }
 +
@@ -908,7 +972,14 @@ index 0000000..399fb08
 +                TVLiveScreen(room: room) { liveRoom = nil }
 +            }
 +        }
-+        .task { await model.load() }
++        .task {
++            await model.load()
++            // 自动截图取证用：-tvOpenPlayer 1 时直接打开第一条的播放页
++            if UserDefaults.standard.bool(forKey: "tvOpenPlayer"), !model.posts.isEmpty, playingIndex == nil {
++                playing = model.posts
++                playingIndex = 0
++            }
++        }
 +        .onChange(of: model.tab) { _, tab in
 +            Task { await model.load(tab) }
 +        }
