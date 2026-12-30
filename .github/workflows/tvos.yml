@@ -121,20 +121,22 @@ jobs:
           done
           ls -la crashes || true
 
-      # 公开仓库不放可下载的安装包：只放加密后的密文，密钥只在 agent 手里
+      # 公开仓库不放可下载的安装包：只放密文。用下面这张自签证书（只有公钥）加密，
+      # 私钥只在 agent 本地——脚本公开也解不开产物。不再依赖 IPA_KEY secret。
       - name: 加密产物
-        if: always()
+        if: always
         shell: bash
-        env:
-          IPA_KEY: ${{ secrets.IPA_KEY }}
         run: |
           set -x
+          echo 'LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUREVENDQWZXZ0F3SUJBZ0lVRENBeFR5cndMOGdGREJGRkVzT0Y1Zkt1V0U4d0RRWUpLb1pJaHZjTkFRRUwKQlFBd0ZqRVVNQklHQTFVRUF3d0xZWGRsTFhSMmIzTXRZMmt3SGhjTk1qWXhNak13TVRNek16VXpXaGNOTXpZeApNakkzTVRNek16VXpXakFXTVJRd0VnWURWUVFEREF0aGQyVXRkSFp2Y3kxamFUQ0NBU0l3RFFZSktvWklodmNOCkFRRUJCUUFEZ2dFUEFEQ0NBUW9DZ2dFQkFMeEhhWFY5L1UzV2tQbVRUdE9QcFUxK2kzVmQvR2pyb1daSXhxZ2QKSy9id3RpaUtnWno2RUZldUN1a1ZQN3R2Zm5GOERtblRiMnFlcFFpZ25YMzF6WkFKZXNxTzFiYkwrNVovTkk3dAo4YnhSdHA5cWI5V0hEbTljb1BYNnJURG1qbXZVT0pUcHJGY3ZmTkMwTVJsUzh1UHlYWEUvU3FkNlBLOGVXR2xvCkgxL1Mwa3cxcVhTQkRvVnJ4T3F6NktPMGltQ00yNXBWRDRGYUcyWjhEQWJCUkhKQlVXdFVJMWRvOHphc3RJd2MKbHRRY2h0RUNONjBPZm5oQWdWUHF3b2Q0MEpxbWI0VS9FQW93ZzRSR3BLdGpGdWlhbVJqc3N1ZDVRMXlHRUNRRwpZeDFXanVFU0I5dmt4VjJ2cGxtNEpaZ3hGQlJJSnRuZGxxc09sZWpPUmJXOFZzTUNBd0VBQWFOVE1GRXdIUVlEClZSME9CQllFRkZYOVEyYldQWlM5M3dxMDgvWHg0OUZSYTNpZ01COEdBMVVkSXdRWU1CYUFGRlg5UTJiV1BaUzkKM3dxMDgvWHg0OUZSYTNpZ01BOEdBMVVkRXdFQi93UUZNQU1CQWY4d0RRWUpLb1pJaHZjTkFRRUxCUUFEZ2dFQgpBQ0JJVnZtUWNScnl0bFJvckR6VC93Y2NiKzdoU1hWK21lUTlMM3ZJT2dJZlM3dWhXT0hZS1ZBL25PT3ZUZm1MCkhYa2d6VWlZdWZmSjk5WFl2T0VHYVhHNmFzTVlKcmthYjNzVE1JU3NnTGhBMGJ4K2FsekVRb2VVMmdJQWR3TDgKTTFLdGU3VzZmMlZleElFcUQwOG9CZldNOWpmbWtsWW9TOThzVFgycElvTm9EaTVrWXFrRzJzVjVZcmNRUlFhQwpZOVJoeUpaZmlLQklHYmdPMHFtcHAyQTB6ckVLbi82UDZ6Uk9Id2Y0eWd4aVQwSmNmR0F6OUdjVWEwRHRrUkJaCjNqUCtjc0NkVUVXLzEzY3BzRzVBZGRrSzhZcmhPcnZJY1M3Z3FzRkNONnlkYW1Pcm02N3h3RjJYZ1RMSGVQMXoKS0JLMThNdG51K3h3N1Z4VGJNUWR0cVE9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K' | base64 -d > enc_cert.pem
           mkdir -p logs
-          if [ -f app/build/AweTV.ipa ] && [ -n "$IPA_KEY" ]; then
-            openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -in app/build/AweTV.ipa -out logs/AweTV.ipa.enc -pass env:IPA_KEY
+          if [ -f app/build/AweTV.ipa ]; then
+            openssl smime -encrypt -aes256 -binary -in app/build/AweTV.ipa -outform PEM enc_cert.pem > logs/AweTV.ipa.enc || true
           fi
           for f in shot-*.png; do
-            [ -f "$f" ] && [ -n "$IPA_KEY" ] && openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -in "$f" -out "logs/$f.enc" -pass env:IPA_KEY
+            if [ -f "$f" ]; then
+              openssl smime -encrypt -aes256 -binary -in "$f" -outform PEM enc_cert.pem > "logs/$f.enc" || true
+            fi
           done
           ls -la logs
 
