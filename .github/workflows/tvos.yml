@@ -114,6 +114,10 @@ jobs:
           sleep 30
           xcrun simctl io "$DEV" screenshot shot-player-next.png || true
           xcrun simctl spawn "$DEV" launchctl list 2>/dev/null | grep -i awe >> launch.txt || true
+          # 主屏：退出应用再截一张，验证 App Icon 真的显示出来
+          xcrun simctl terminate "$DEV" com.huami.awetv >/dev/null 2>&1 || true
+          sleep 3
+          xcrun simctl io "$DEV" screenshot shot-homescreen.png || true
           xcrun simctl spawn "$DEV" log show --last 4m --predicate 'process == "Awe"' > app.log 2>/dev/null || true
           mkdir -p crashes
           for d in ~/Library/Logs/DiagnosticReports "$HOME/Library/Developer/CoreSimulator/Devices/$DEV/data/Library/Logs/CrashReporter"; do
@@ -124,7 +128,7 @@ jobs:
       # 公开仓库不放可下载的安装包：只放密文。用下面这张自签证书（只有公钥）加密，
       # 私钥只在 agent 本地——脚本公开也解不开产物。不再依赖 IPA_KEY secret。
       - name: 加密产物
-        if: always
+        if: always()
         shell: bash
         run: |
           set -x
