@@ -6,6 +6,13 @@
     nonisolated(unsafe) private static let secrets: [(NSRegularExpression, String)] = [
     ^~~~~~~~~~~~~~~~~~~~
     
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:359:31: warning: 'main' was deprecated in tvOS 26.0: Use a UIScreen instance found through context instead (i.e, view.window.windowScene.screen), or for properties like UIScreen.scale with trait equivalents, use a traitCollection found through context.
+        let screen = UIScreen.main.bounds.size
+                              ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Net/AppFeed.swift:41:57: warning: main actor-isolated static property 'requestJS' cannot be accessed from outside of the actor; this is an error in the Swift 6 language mode
+        let script = "(function (raw) {" + DouyinBridge.requestJS + "\n" + body + "})"
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                     await 
 /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift:298:37: warning: capture of 's' with non-Sendable type 'PlayerPool.Slot?' in a '@Sendable' closure
                 guard let self, let s, s.postID == self.currentID, !s.leads else { return }
                                     ^
@@ -18,6 +25,14 @@
 /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/Resume.swift:7:24: note: static property declared here
     private static let file = URL.applicationSupportDirectory.appending(path: "seen.json")
                        ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Support/Diagnostics.swift:13:5: warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type 'DateFormatter', consider removing it
+    nonisolated(unsafe) private static let clock: DateFormatter = {
+    ^~~~~~~~~~~~~~~~~~~~
+    
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Support/Diagnostics.swift:50:5: warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type '[(NSRegularExpression, String)]', consider removing it
+    nonisolated(unsafe) private static let secrets: [(NSRegularExpression, String)] = [
+    ^~~~~~~~~~~~~~~~~~~~
+    
 /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Support/Diagnostics.swift:13:5: warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type 'DateFormatter', consider removing it
     nonisolated(unsafe) private static let clock: DateFormatter = {
     ^~~~~~~~~~~~~~~~~~~~
@@ -372,28 +387,6 @@ open func lock()}
 Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
 open func unlock()}
           ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Support/Diagnostics.swift:13:5: warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type 'DateFormatter', consider removing it
-    nonisolated(unsafe) private static let clock: DateFormatter = {
-    ^~~~~~~~~~~~~~~~~~~~
-    
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Support/Diagnostics.swift:50:5: warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type '[(NSRegularExpression, String)]', consider removing it
-    nonisolated(unsafe) private static let secrets: [(NSRegularExpression, String)] = [
-    ^~~~~~~~~~~~~~~~~~~~
-    
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:359:31: warning: 'main' was deprecated in tvOS 26.0: Use a UIScreen instance found through context instead (i.e, view.window.windowScene.screen), or for properties like UIScreen.scale with trait equivalents, use a traitCollection found through context.
-        let screen = UIScreen.main.bounds.size
-                              ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Net/AppFeed.swift:41:57: warning: main actor-isolated static property 'requestJS' cannot be accessed from outside of the actor; this is an error in the Swift 6 language mode
-        let script = "(function (raw) {" + DouyinBridge.requestJS + "\n" + body + "})"
-                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                     await 
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:359:31: warning: 'main' was deprecated in tvOS 26.0: Use a UIScreen instance found through context instead (i.e, view.window.windowScene.screen), or for properties like UIScreen.scale with trait equivalents, use a traitCollection found through context.
-        let screen = UIScreen.main.bounds.size
-                              ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Net/AppFeed.swift:41:57: warning: main actor-isolated static property 'requestJS' cannot be accessed from outside of the actor; this is an error in the Swift 6 language mode
-        let script = "(function (raw) {" + DouyinBridge.requestJS + "\n" + body + "})"
-                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                     await 
 /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift:298:37: warning: capture of 's' with non-Sendable type 'PlayerPool.Slot?' in a '@Sendable' closure
                 guard let self, let s, s.postID == self.currentID, !s.leads else { return }
                                     ^
@@ -414,6 +407,13 @@ open func unlock()}
     nonisolated(unsafe) private static let secrets: [(NSRegularExpression, String)] = [
     ^~~~~~~~~~~~~~~~~~~~
     
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Message/DYNativeIM.swift:359:31: warning: 'main' was deprecated in tvOS 26.0: Use a UIScreen instance found through context instead (i.e, view.window.windowScene.screen), or for properties like UIScreen.scale with trait equivalents, use a traitCollection found through context.
+        let screen = UIScreen.main.bounds.size
+                              ^
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Net/AppFeed.swift:41:57: warning: main actor-isolated static property 'requestJS' cannot be accessed from outside of the actor; this is an error in the Swift 6 language mode
+        let script = "(function (raw) {" + DouyinBridge.requestJS + "\n" + body + "})"
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                     await 
 /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift:804:13: warning: initialization of immutable value 'd' was never used; consider replacing with assignment to '_' or removing it
         let d = try? await call(Self.watchJS, args: [
         ~~~~^
@@ -760,11 +760,13 @@ open func lock()}
 Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
 open func unlock()}
           ^
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/AweTV/TVLive.swift:61:20: warning: value 'url' was defined but never used; consider replacing with boolean test
-            if let url = playing.streams.first {
-               ~~~~^~~~~~
-                                               != nil
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/AweTV/TVLive.swift:61:20: warning: value 'url' was defined but never used; consider replacing with boolean test
-            if let url = playing.streams.first {
-               ~~~~^~~~~~
-                                               != nil
+Failed frontend command:
+/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -c /Users/runner/work/awe-tvos-check/awe-tvos-check/app/AweTV/TVApp.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/AweTV/TVCommentsPanel.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/AweTV/TVLive.swift -primary-file /Users/runner/work/awe-tvos-check/awe-tvos-check/app/AweTV/TVLoginView.swift -primary-file /Users/runner/work/awe-tvos-check/awe-tvos-check/app/AweTV/TVModel.swift -primary-file /Users/runner/work/awe-tvos-check/awe-tvos-check/app/AweTV/TVPlayerScreen.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/AweTV/TVRootView.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/AweTV/TVTheme.swift /Users/runner/work/awe-tvos-check/awe-tvos-check/app/AweTV/TVVideoSurface.swift -supplementary-output-file-map /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-sim/Build/Intermediates.noindex/Awe.build/Debug-appletvsimulator/AweTV.build/Objects-normal/x86_64/supplementaryOutputs-11 -target x86_64-apple-tvos26.0-simulator -load-resolved-plugin /Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/usr/lib/swift/host/plugins/libFoundationMacros.dylib\#/Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/usr/bin/swift-plugin-server\#FoundationMacros -load-resolved-plugin /Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/usr/lib/swift/host/plugins/libObservationMacros.dylib\#/Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/usr/bin/swift-plugin-server\#ObservationMacros -load-resolved-plugin /Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/usr/lib/swift/host/plugins/libPreviewsMacros.dylib\#/Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/usr/bin/swift-plugin-server\#PreviewsMacros -load-resolved-plugin /Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/usr/lib/swift/host/plugins/libSwiftMacros.dylib\#/Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/usr/bin/swift-plugin-server\#SwiftMacros -load-resolved-plugin /Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/usr/lib/swift/host/plugins/libSwiftUIMacros.dylib\#/Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/usr/bin/swift-plugin-server\#SwiftUIMacros -disable-implicit-swift-modules -Xcc -fno-implicit-modules -Xcc -fno-implicit-module-maps -explicit-swift-module-map-file /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-sim/Build/Intermediates.noindex/Awe.build/Debug-appletvsimulator/AweTV.build/Objects-normal/x86_64/Awe-dependencies-2.json -debug-module-path /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-sim/Build/Intermediates.noindex/Awe.build/Debug-appletvsimulator/AweTV.build/Objects-normal/x86_64/Awe.swiftmodule -enable-objc-interop -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator26.5.sdk -I /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-sim/Build/Products/Debug-appletvsimulator -F /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-sim/Build/Products/Debug-appletvsimulator/PackageFrameworks -F /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-sim/Build/Products/Debug-appletvsimulator -no-color-diagnostics -Xcc -fno-color-diagnostics -enable-testing -g -debug-info-format\=dwarf -dwarf-version\=5 -module-cache-path /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-sim/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -swift-version 5 -Onone -D DEBUG -file-prefix-map /Users/runner\=\~ -debug-prefix-map /Users/runner\=\~ -serialize-debugging-options -const-gather-protocols-file /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-sim/Build/Intermediates.noindex/Awe.build/Debug-appletvsimulator/AweTV.build/Objects-normal/x86_64/AweTV_const_extract_protocols.json -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -empty-abi-descriptor -validate-clang-modules-once -clang-build-session-file /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-sim/ModuleCache.noindex/Session.modulevalidation -Xcc -working-directory -Xcc /Users/runner/work/awe-tvos-check/awe-tvos-check/app -enable-anonymous-context-mangled-names -file-compilation-dir /Users/runner/work/awe-tvos-check/awe-tvos-check/app -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -Xcc -ivfsstatcache -Xcc /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-sim/SDKStatCaches.noindex/appletvsimulator26.5-23L470-688ef53f1462e2c8f657fdc38a81448f2da59ca6260f0e6f5d96208c7095788e.sdkstatcache -Xcc -I/Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-sim/Build/Intermediates.noindex/Awe.build/Debug-appletvsimulator/AweTV.build/swift-overrides.hmap -Xcc -iquote -Xcc /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-sim/Build/Intermediates.noindex/Awe.build/Debug-appletvsimulator/AweTV.build/Awe-generated-files.hmap -Xcc -I/Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-sim/Build/Intermediates.noindex/Awe.build/Debug-appletvsimulator/AweTV.build/Awe-own-target-headers.hmap -Xcc -I/Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-sim/Build/Intermediates.noindex/Awe.build/Debug-appletvsimulator/AweTV.build/Awe-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-sim/Build/Intermediates.noindex/Awe.build/Debug-appletvsimulator/Awe-a90a84b15891460210f70124dbbbb0d3-VFS-appletvsimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-sim/Build/Intermediates.noindex/Awe.build/Debug-appletvsimulator/AweTV.build/Awe-project-headers.hmap -Xcc -I/Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-sim/Build/Products/Debug-appletvsimulator/include -Xcc -I/Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-sim/Build/Intermediates.noindex/Awe.build/Debug-appletvsimulator/AweTV.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-sim/Build/Intermediates.noindex/Awe.build/Debug-appletvsimulator/AweTV.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-sim/Build/Intermediates.noindex/Awe.build/Debug-appletvsimulator/AweTV.build/DerivedSources -Xcc -DDEBUG\=1 -no-auto-bridging-header-chaining -module-name Awe -frontend-parseable-output -disable-clang-spi -clang-target x86_64-apple-tvos26.5-simulator -target-sdk-version 26.5 -target-sdk-name appletvsimulator26.5 -in-process-plugin-server-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/libSwiftInProcPluginServer.dylib -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-sim/Build/Intermediates.noindex/Awe.build/Debug-appletvsimulator/AweTV.build/Objects-normal/x86_64/TVLoginView.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-sim/Build/Intermediates.noindex/Awe.build/Debug-appletvsimulator/AweTV.build/Objects-normal/x86_64/TVModel.o -o /Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-sim/Build/Intermediates.noindex/Awe.build/Debug-appletvsimulator/AweTV.build/Objects-normal/x86_64/TVPlayerScreen.o -index-unit-output-path /Awe.build/Debug-appletvsimulator/AweTV.build/Objects-normal/x86_64/TVLoginView.o -index-unit-output-path /Awe.build/Debug-appletvsimulator/AweTV.build/Objects-normal/x86_64/TVModel.o -index-unit-output-path /Awe.build/Debug-appletvsimulator/AweTV.build/Objects-normal/x86_64/TVPlayerScreen.o
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/AweTV/TVModel.swift:75:26: error: value of type 'Page<Post>' has no member 'hasMore'
+                if !page.hasMore { exhausted.insert(t.rawValue) }
+                    ~~~~ ^~~~~~~
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/AweTV/TVModel.swift:108:26: error: value of type 'Page<Post>' has no member 'hasMore'
+                if !page.hasMore { exhausted.insert(t.rawValue) }
+                    ~~~~ ^~~~~~~
+** BUILD FAILED **
+

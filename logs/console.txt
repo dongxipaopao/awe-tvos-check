@@ -1,1 +1,4 @@
-com.huami.awetv: 5750
+An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=4):
+Simulator device failed to launch com.huami.awetv.
+Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=4):
+	The request to open "com.huami.awetv" failed.
