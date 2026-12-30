@@ -98,22 +98,20 @@ jobs:
           xcrun simctl terminate "$DEV" com.huami.awetv >/dev/null 2>&1 || true
           sleep 2
           xcrun simctl launch "$DEV" com.huami.awetv -tvStartTab recommended -tvOpenPlayer 1 >> launch.txt 2>&1 || true
-          sleep 22
+          sleep 20
           xcrun simctl io "$DEV" screenshot shot-player.png || true
-          osascript -e 'tell application "Simulator" to activate' >/dev/null 2>&1 || true
-          sleep 1
-          for i in 1 2; do
-            osascript -e 'tell application "System Events" to key code 125' >/dev/null 2>&1 || true
-            sleep 2
-          done
+          # 对照：把焦点挪到按钮行，画面上方的“上下切换视频”提示应该消失、按钮出现高亮
+          xcrun simctl terminate "$DEV" com.huami.awetv >/dev/null 2>&1 || true
           sleep 2
-          xcrun simctl io "$DEV" screenshot shot-player-key.png || true
+          xcrun simctl launch "$DEV" com.huami.awetv -tvStartTab recommended -tvOpenPlayer 1 -tvFocusActions 1 >> launch.txt 2>&1 || true
+          sleep 22
+          xcrun simctl io "$DEV" screenshot shot-player-actions.png || true
 
           # 同一条代码路径的确定性证据：启动后自己往下翻两条
           xcrun simctl terminate "$DEV" com.huami.awetv >/dev/null 2>&1 || true
           sleep 2
           xcrun simctl launch "$DEV" com.huami.awetv -tvStartTab recommended -tvOpenPlayer 1 -tvPlayerSteps 2 >> launch.txt 2>&1 || true
-          sleep 34
+          sleep 30
           xcrun simctl io "$DEV" screenshot shot-player-next.png || true
           xcrun simctl spawn "$DEV" launchctl list 2>/dev/null | grep -i awe >> launch.txt || true
           xcrun simctl spawn "$DEV" log show --last 4m --predicate 'process == "Awe"' > app.log 2>/dev/null || true
