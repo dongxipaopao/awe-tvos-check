@@ -410,10 +410,10 @@ index 0000000..8da500e
 +}
 diff --git a/AweTV/TVModel.swift b/AweTV/TVModel.swift
 new file mode 100644
-index 0000000..b92c36c
+index 0000000..3d84cf6
 --- /dev/null
 +++ b/AweTV/TVModel.swift
-@@ -0,0 +1,189 @@
+@@ -0,0 +1,196 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import Foundation
@@ -481,20 +481,21 @@ index 0000000..b92c36c
 +        do {
 +            switch t {
 +            case .recommended:
-+                posts = try await client.recommended()
++                posts = unique(try await client.recommended())
 +                cursor = nil
 +            case .following:
 +                let page = try await client.following(nil)
-+                posts = page.items
++                posts = unique(page.items)
 +                cursor = page.next
 +                cursors[t.rawValue] = page.next
 +                if page.next == nil { exhausted.insert(t.rawValue) }
 +            case .nearby:
 +                guard let city else { throw TVError.message("还没有可选的城市") }
-+                posts = try await client.nearby(city)
++                posts = unique(try await client.nearby(city))
 +                cursor = nil
 +            case .live:
-+                rooms = try await client.liveRooms(reset: true)
++                var seen = Set<String>()
++                rooms = try await client.liveRooms(reset: true).filter { seen.insert($0.id).inserted }
 +            }
 +            loaded.insert(t.rawValue)
 +            emptyStreak = 0
@@ -539,6 +540,12 @@ index 0000000..b92c36c
 +            emptyStreak += 1
 +            if emptyStreak >= 2 { exhausted.insert(t.rawValue) }
 +        }
++    }
++
++    /// 同一批里可能重复（同城两次请求会撞），重复的 id 会让网格错位，先去重
++    private func unique(_ more: [Post]) -> [Post] {
++        var seen = Set<String>()
++        return more.filter { seen.insert($0.id).inserted }
 +    }
 +
 +    @discardableResult
