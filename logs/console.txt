@@ -1,1 +1,1 @@
-com.huami.awetv: 8060
+com.huami.awetv: 8388

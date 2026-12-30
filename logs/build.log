@@ -371,10 +371,30 @@ open func unlock()}
     nonisolated(unsafe) private static let secrets: [(NSRegularExpression, String)] = [
     ^~~~~~~~~~~~~~~~~~~~
     
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/AweTV/TVLive.swift:61:20: warning: value 'url' was defined but never used; consider replacing with boolean test
+/* com.apple.actool.document.warnings */
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/AweTV/Assets.xcassets:./AppIcon.appiconset/[][tv][1280x768][][][1x][][][][][2d][icon_1280.png]: warning: The app icon set "AppIcon" has 3 unassigned children.
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/AweTV/Assets.xcassets:./AppIcon.appiconset/[][tv][1280x768][][][1x][][][][][2d][icon_1280.png]: warning: The app icon set "AppIcon" has 3 unassigned children.
+/* com.apple.actool.compilation-results */
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/Awe.build/Release-appletvos/AweTV.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/Awe.build/Release-appletvos/AweTV.build/DerivedSources/GeneratedAssetSymbols.h
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/Awe.build/Release-appletvos/AweTV.build/DerivedSources/GeneratedAssetSymbols.swift
+
+/* com.apple.actool.notices */
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/AweTV/Assets.xcassets: warning: None of the input catalogs contained a matching App Icon & Top Shelf Image brand assets collection named "AppIcon"
+/* com.apple.actool.document.warnings */
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/AweTV/Assets.xcassets:./AppIcon.appiconset/[][tv][1280x768][][][1x][][][][][2d][icon_1280.png]: warning: The app icon set "AppIcon" has 3 unassigned children.
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/AweTV/Assets.xcassets:./AppIcon.appiconset/[][tv][1280x768][][][1x][][][][][2d][icon_1280.png]: warning: The app icon set "AppIcon" has 3 unassigned children.
+/* com.apple.actool.compilation-results */
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/Awe.build/Release-appletvos/AweTV.build/assetcatalog_generated_info.plist_thinned
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/Build/Intermediates.noindex/Awe.build/Release-appletvos/AweTV.build/assetcatalog_output/thinned/Assets.car
+
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/AweTV/TVLive.swift:62:20: warning: value 'url' was defined but never used; consider replacing with boolean test
             if let url = playing.streams.first {
                ~~~~^~~~~~
                                                != nil
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/AweTV/TVVideoSurface.swift:92:25: warning: 'main' was deprecated in tvOS 26.0: Use a UIScreen instance found through context instead (i.e, view.window.windowScene.screen), or for properties like UIScreen.scale with trait equivalents, use a traitCollection found through context.
+        return UIScreen.main.bounds
+                        ^
 warning: ~/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.noindex/SwiftUI-55E1WOJLPNR8ZFKLOVZ63CKFQ.pcm: No such file or directory
 note: while processing ~/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.noindex/SwiftUI-55E1WOJLPNR8ZFKLOVZ63CKFQ.pcm
 warning: ~/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.noindex/Foundation-3K3QJYGYV4DHRCPJ455ID00I.pcm: No such file or directory
@@ -385,6 +405,8 @@ warning: ~/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.n
 note: while processing ~/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.noindex/_SwiftConcurrencyShims-66349JZX1EVJ8F10DZEIB8P5Z.pcm
 warning: ~/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.noindex/UIKit-34BU7O572567ZIMDUJLY206DX.pcm: No such file or directory
 note: while processing ~/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.noindex/UIKit-34BU7O572567ZIMDUJLY206DX.pcm
+warning: ~/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.noindex/DeveloperToolsSupport-4NAPF6MBBPBB823NIP0Z64VN6.pcm: No such file or directory
+note: while processing ~/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.noindex/DeveloperToolsSupport-4NAPF6MBBPBB823NIP0Z64VN6.pcm
 warning: ~/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.noindex/SwiftShims-7PA458D1ZANSLKARQKCDQHYR7.pcm: No such file or directory
 note: while processing ~/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.noindex/SwiftShims-7PA458D1ZANSLKARQKCDQHYR7.pcm
 warning: ~/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.noindex/CoreFoundation-AARG9VGDRRCPU3PRKSSVHJEE2.pcm: No such file or directory
