@@ -619,10 +619,10 @@ index 0000000..affb442
 +}
 diff --git a/AweTV/TVPlayerScreen.swift b/AweTV/TVPlayerScreen.swift
 new file mode 100644
-index 0000000..6d2a89e
+index 0000000..9f607ed
 --- /dev/null
 +++ b/AweTV/TVPlayerScreen.swift
-@@ -0,0 +1,300 @@
+@@ -0,0 +1,305 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -705,6 +705,11 @@ index 0000000..6d2a89e
 +        }
 +        .focusScope(playerScope)
 +        .defaultFocus($focus, .surface)
++        // 兜底：焦点万一落在按钮行上，方向键上/下也照样切视频（评论面板打开时不拦）
++        .onMoveCommand { direction in
++            guard !showComments else { return }
++            swipe(direction)
++        }
 +        .task(id: post.id) {
 +            pool.focus(post)
 +            let near = items[max(0, index - 1)...min(items.count - 1, index + 1)]
