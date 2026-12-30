@@ -82,13 +82,19 @@ jobs:
           xcrun simctl spawn "$DEV" launchctl list 2>/dev/null | grep -i awe >> launch.txt || true
           xcrun simctl io "$DEV" screenshot shot-home.png || true
           xcrun simctl spawn "$DEV" launchctl list 2>/dev/null | grep -i awe >> launch.txt || true
-          # 逐个 tab 再截一张：-tvStartTab 让 App 启动就落在那个 tab
-          for t in live nearby following; do
+          # 逐个 tab 再截：-tvStartTab 指定落在哪个 tab，-tvPreloadPages 让它在启动后自动往下滚几页（验证瀑布流翻页）
+          for step in home-more:recommended:3 live:live:0 live-more:live:2 nearby:nearby:0 nearby-more:nearby:2 following:following:0; do
+            name="${step%%:*}"; rest="${step#*:}"; tab="${rest%%:*}"; pages="${rest##*:}"
             xcrun simctl terminate "$DEV" com.huami.awetv >/dev/null 2>&1 || true
             sleep 2
-            xcrun simctl launch "$DEV" com.huami.awetv -tvStartTab "$t" >> launch.txt 2>&1 || true
-            sleep 22
-            xcrun simctl io "$DEV" screenshot "shot-$t.png" || true
+            if [ "$pages" = "0" ]; then
+              xcrun simctl launch "$DEV" com.huami.awetv -tvStartTab "$tab" >> launch.txt 2>&1 || true
+              sleep 26
+            else
+              xcrun simctl launch "$DEV" com.huami.awetv -tvStartTab "$tab" -tvPreloadPages "$pages" >> launch.txt 2>&1 || true
+              sleep 44
+            fi
+            xcrun simctl io "$DEV" screenshot "shot-$name.png" || true
             xcrun simctl spawn "$DEV" launchctl list 2>/dev/null | grep -i awe >> launch.txt || true
           done
           xcrun simctl spawn "$DEV" log show --last 4m --predicate 'process == "Awe"' > app.log 2>/dev/null || true
