@@ -619,10 +619,10 @@ index 0000000..affb442
 +}
 diff --git a/AweTV/TVPlayerScreen.swift b/AweTV/TVPlayerScreen.swift
 new file mode 100644
-index 0000000..65d44f6
+index 0000000..222937c
 --- /dev/null
 +++ b/AweTV/TVPlayerScreen.swift
-@@ -0,0 +1,307 @@
+@@ -0,0 +1,330 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -684,6 +684,23 @@ index 0000000..65d44f6
 +
 +            bottomBar
 +
++            // 焦点在画面上时给一条明确提示；焦点跑到按钮行上时这条会消失，两种状态一眼能分开
++            if focus == .surface && !showComments {
++                HStack(spacing: 10) {
++                    Image(systemName: "chevron.up.chevron.down")
++                        .font(.system(size: 20, weight: .semibold))
++                    Text("上下切换视频")
++                        .font(.system(size: 22, weight: .medium))
++                }
++                .foregroundStyle(.white.opacity(0.92))
++                .padding(.horizontal, 24)
++                .padding(.vertical, 12)
++                .background(Capsule().fill(.black.opacity(0.45)))
++                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
++                .padding(.top, 46)
++                .allowsHitTesting(false)
++            }
++
 +            if !hint.isEmpty {
 +                Text(hint)
 +                    .font(.system(size: 22, weight: .medium))
@@ -717,6 +734,12 @@ index 0000000..65d44f6
 +            AweClient.shared.reportWatching(post, previousSeen: false)
 +        }
 +        .task { await autoStep() }
++        .task {
++            // 截图取证用：-tvFocusActions 1 时把焦点挪到按钮行，用来证明两种焦点状态不一样
++            guard UserDefaults.standard.bool(forKey: "tvFocusActions") else { return }
++            try? await Task.sleep(for: .seconds(6))
++            focus = .actions
++        }
 +        .onDisappear { pool.stop() }
 +        .onPlayPauseCommand { pool.togglePause() }
 +        .onExitCommand {
