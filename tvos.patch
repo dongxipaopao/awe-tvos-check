@@ -619,10 +619,10 @@ index 0000000..affb442
 +}
 diff --git a/AweTV/TVPlayerScreen.swift b/AweTV/TVPlayerScreen.swift
 new file mode 100644
-index 0000000..222937c
+index 0000000..3b87e61
 --- /dev/null
 +++ b/AweTV/TVPlayerScreen.swift
-@@ -0,0 +1,330 @@
+@@ -0,0 +1,336 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -734,6 +734,12 @@ index 0000000..222937c
 +            AweClient.shared.reportWatching(post, previousSeen: false)
 +        }
 +        .task { await autoStep() }
++        .task {
++            // 打开播放页时焦点常常落空（defaultFocus 在模拟器上不稳），先把焦点按到画面上，
++            // 否则第一次按上下只会挪焦点，不会换视频
++            try? await Task.sleep(for: .milliseconds(500))
++            if !showComments { focus = .surface }
++        }
 +        .task {
 +            // 截图取证用：-tvFocusActions 1 时把焦点挪到按钮行，用来证明两种焦点状态不一样
 +            guard UserDefaults.standard.bool(forKey: "tvFocusActions") else { return }
