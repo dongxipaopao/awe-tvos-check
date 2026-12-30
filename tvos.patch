@@ -619,10 +619,10 @@ index 0000000..affb442
 +}
 diff --git a/AweTV/TVPlayerScreen.swift b/AweTV/TVPlayerScreen.swift
 new file mode 100644
-index 0000000..d75d03a
+index 0000000..6d2a89e
 --- /dev/null
 +++ b/AweTV/TVPlayerScreen.swift
-@@ -0,0 +1,291 @@
+@@ -0,0 +1,300 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -645,7 +645,7 @@ index 0000000..d75d03a
 +    @Namespace private var playerScope
 +
 +    /// 整屏是一块可聚焦区域：遥控器上/下就是抖音的「滑下一条」，不用先找按钮
-+    private enum Field: Hashable { case surface }
++    private enum Field: Hashable { case surface, actions }
 +
 +    init(posts: [Post], start: Int, onClose: @escaping () -> Void,
 +         onLoadMore: @escaping @MainActor () async -> [Post] = { [] }) {
@@ -668,13 +668,13 @@ index 0000000..d75d03a
 +                .ignoresSafeArea()
 +
 +            // 透明的聚焦层：遥控器上下 = 上一条/下一条，按下 = 暂停/继续
-+            Color.clear
++            Color.white.opacity(0.001)
 +                .contentShape(Rectangle())
 +                .focusable()
 +                .focused($focus, equals: .surface)
 +                .prefersDefaultFocus(true, in: playerScope)
 +                .onMoveCommand { direction in swipe(direction) }
-+                .onTapGesture { pool.togglePause() }
++                .onTapGesture { focus = .actions }
 +                .ignoresSafeArea()
 +
 +            LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .center, endPoint: .bottom)
@@ -704,6 +704,7 @@ index 0000000..d75d03a
 +            }
 +        }
 +        .focusScope(playerScope)
++        .defaultFocus($focus, .surface)
 +        .task(id: post.id) {
 +            pool.focus(post)
 +            let near = items[max(0, index - 1)...min(items.count - 1, index + 1)]
@@ -714,7 +715,14 @@ index 0000000..d75d03a
 +        .onDisappear { pool.stop() }
 +        .onPlayPauseCommand { pool.togglePause() }
 +        .onExitCommand {
-+            if showComments { showComments = false } else { onClose() }
++            if showComments {
++                showComments = false
++            } else if focus == .actions {
++                // 先从按钮行回到画面，再按一次才退出
++                focus = .surface
++            } else {
++                onClose()
++            }
 +        }
 +        .animation(.easeOut(duration: 0.2), value: showComments)
 +    }
@@ -785,6 +793,7 @@ index 0000000..d75d03a
 +                              systemImage: isLiked ? "heart.fill" : "heart")
 +                    }
 +                    .buttonStyle(TVPillStyle())
++                    .focused($focus, equals: .actions)
 +
 +                    Button {
 +                        Task { await collect() }
