@@ -1,20 +1,15 @@
-diff --git a/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - App Store.imagestack/Contents.json b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - App Store.imagestack/Contents.json
+diff --git a/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Large.imagestack/Back.imagestacklayer/Content.imageset/Contents.json b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Large.imagestack/Back.imagestacklayer/Content.imageset/Contents.json
 new file mode 100644
-index 0000000..8728130
+index 0000000..4907b08
 --- /dev/null
-+++ b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - App Store.imagestack/Contents.json	
-@@ -0,0 +1,18 @@
++++ b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Large.imagestack/Back.imagestacklayer/Content.imageset/Contents.json	
+@@ -0,0 +1,13 @@
 +{
-+  "layers": [
++  "images": [
 +    {
-+      "filename": "layer0.png",
 +      "idiom": "tv",
-+      "scale": "1x"
-+    },
-+    {
-+      "filename": "layer1.png",
-+      "idiom": "tv",
-+      "scale": "1x"
++      "scale": "1x",
++      "filename": "image.png"
 +    }
 +  ],
 +  "info": {
@@ -23,7 +18,7 @@ index 0000000..8728130
 +  }
 +}
 \ No newline at end of file
-diff --git a/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - App Store.imagestack/layer0.png b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - App Store.imagestack/layer0.png
+diff --git a/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Large.imagestack/Back.imagestacklayer/Content.imageset/image.png b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Large.imagestack/Back.imagestacklayer/Content.imageset/image.png
 new file mode 100644
 index 0000000000000000000000000000000000000000..58dfe955d5007cf71ef01ab0432db1ceb6e04ad0
 GIT binary patch
@@ -36,7 +31,61 @@ oqy47QF5+nCd32nB8Y3t<&z;$HnsOwwfK6-$Pgg&ebxsLQ0G1S6z5oCK
 literal 0
 HcmV?d00001
 
-diff --git a/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - App Store.imagestack/layer1.png b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - App Store.imagestack/layer1.png
+diff --git a/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Large.imagestack/Back.imagestacklayer/Contents.json b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Large.imagestack/Back.imagestacklayer/Contents.json
+new file mode 100644
+index 0000000..c47b5f2
+--- /dev/null
++++ b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Large.imagestack/Back.imagestacklayer/Contents.json	
+@@ -0,0 +1,6 @@
++{
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Large.imagestack/Contents.json b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Large.imagestack/Contents.json
+new file mode 100644
+index 0000000..f46e1b3
+--- /dev/null
++++ b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Large.imagestack/Contents.json	
+@@ -0,0 +1,14 @@
++{
++  "layers": [
++    {
++      "filename": "Front.imagestacklayer"
++    },
++    {
++      "filename": "Back.imagestacklayer"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Large.imagestack/Front.imagestacklayer/Content.imageset/Contents.json b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Large.imagestack/Front.imagestacklayer/Content.imageset/Contents.json
+new file mode 100644
+index 0000000..4907b08
+--- /dev/null
++++ b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Large.imagestack/Front.imagestacklayer/Content.imageset/Contents.json	
+@@ -0,0 +1,13 @@
++{
++  "images": [
++    {
++      "idiom": "tv",
++      "scale": "1x",
++      "filename": "image.png"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Large.imagestack/Front.imagestacklayer/Content.imageset/image.png b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Large.imagestack/Front.imagestacklayer/Content.imageset/image.png
 new file mode 100644
 index 0000000000000000000000000000000000000000..e135005cf6b357d27bd7bc0de4af3a13e7b019e9
 GIT binary patch
@@ -802,23 +851,31 @@ I`Yy5m2V@fyc>n+a
 literal 0
 HcmV?d00001
 
-diff --git a/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/Contents.json b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/Contents.json
+diff --git a/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Large.imagestack/Front.imagestacklayer/Contents.json b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Large.imagestack/Front.imagestacklayer/Contents.json
 new file mode 100644
-index 0000000..8728130
+index 0000000..c47b5f2
 --- /dev/null
-+++ b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/Contents.json	
-@@ -0,0 +1,18 @@
++++ b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Large.imagestack/Front.imagestacklayer/Contents.json	
+@@ -0,0 +1,6 @@
 +{
-+  "layers": [
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/Back.imagestacklayer/Content.imageset/Contents.json b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/Back.imagestacklayer/Content.imageset/Contents.json
+new file mode 100644
+index 0000000..4907b08
+--- /dev/null
++++ b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/Back.imagestacklayer/Content.imageset/Contents.json	
+@@ -0,0 +1,13 @@
++{
++  "images": [
 +    {
-+      "filename": "layer0.png",
 +      "idiom": "tv",
-+      "scale": "1x"
-+    },
-+    {
-+      "filename": "layer1.png",
-+      "idiom": "tv",
-+      "scale": "1x"
++      "scale": "1x",
++      "filename": "image.png"
 +    }
 +  ],
 +  "info": {
@@ -827,7 +884,7 @@ index 0000000..8728130
 +  }
 +}
 \ No newline at end of file
-diff --git a/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/layer0.png b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/layer0.png
+diff --git a/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/Back.imagestacklayer/Content.imageset/image.png b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/Back.imagestacklayer/Content.imageset/image.png
 new file mode 100644
 index 0000000000000000000000000000000000000000..a3902998f47d0b0caa44fa8aae16721e49d1e4b7
 GIT binary patch
@@ -839,7 +896,61 @@ VvqJ0oWMKAT@O1TaS?83{1OV(1A720f
 literal 0
 HcmV?d00001
 
-diff --git a/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/layer1.png b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/layer1.png
+diff --git a/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/Back.imagestacklayer/Contents.json b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/Back.imagestacklayer/Contents.json
+new file mode 100644
+index 0000000..c47b5f2
+--- /dev/null
++++ b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/Back.imagestacklayer/Contents.json	
+@@ -0,0 +1,6 @@
++{
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/Contents.json b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/Contents.json
+new file mode 100644
+index 0000000..f46e1b3
+--- /dev/null
++++ b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/Contents.json	
+@@ -0,0 +1,14 @@
++{
++  "layers": [
++    {
++      "filename": "Front.imagestacklayer"
++    },
++    {
++      "filename": "Back.imagestacklayer"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/Front.imagestacklayer/Content.imageset/Contents.json b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/Front.imagestacklayer/Content.imageset/Contents.json
+new file mode 100644
+index 0000000..4907b08
+--- /dev/null
++++ b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/Front.imagestacklayer/Content.imageset/Contents.json	
+@@ -0,0 +1,13 @@
++{
++  "images": [
++    {
++      "idiom": "tv",
++      "scale": "1x",
++      "filename": "image.png"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/Front.imagestacklayer/Content.imageset/image.png b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/Front.imagestacklayer/Content.imageset/image.png
 new file mode 100644
 index 0000000000000000000000000000000000000000..a07127472ce69f7e114885f5a6208a7f9df4fb2a
 GIT binary patch
@@ -1071,29 +1182,50 @@ Ubj5>EQ{sS<oT_Z4v{~r?1JvQzZ~y=R
 literal 0
 HcmV?d00001
 
+diff --git a/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/Front.imagestacklayer/Contents.json b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/Front.imagestacklayer/Contents.json
+new file mode 100644
+index 0000000..c47b5f2
+--- /dev/null
++++ b/AweTV/Assets.xcassets/AppIcon.brandassets/App Icon - Small.imagestack/Front.imagestacklayer/Contents.json	
+@@ -0,0 +1,6 @@
++{
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
 diff --git a/AweTV/Assets.xcassets/AppIcon.brandassets/Contents.json b/AweTV/Assets.xcassets/AppIcon.brandassets/Contents.json
 new file mode 100644
-index 0000000..e9e98df
+index 0000000..66d4e57
 --- /dev/null
 +++ b/AweTV/Assets.xcassets/AppIcon.brandassets/Contents.json
-@@ -0,0 +1,24 @@
+@@ -0,0 +1,32 @@
 +{
 +  "assets": [
 +    {
-+      "filename": "App Icon - App Store.imagestack",
-+      "idiom": "tv"
++      "size": "1280x768",
++      "idiom": "tv",
++      "filename": "App Icon - Large.imagestack",
++      "role": "primary-app-icon"
 +    },
 +    {
++      "size": "400x240",
++      "idiom": "tv",
 +      "filename": "App Icon - Small.imagestack",
-+      "idiom": "tv"
++      "role": "primary-app-icon"
 +    },
 +    {
-+      "filename": "Top Shelf Image.imageset",
-+      "idiom": "tv"
-+    },
-+    {
++      "size": "2320x720",
++      "idiom": "tv",
 +      "filename": "Top Shelf Image Wide.imageset",
-+      "idiom": "tv"
++      "role": "top-shelf-image-wide"
++    },
++    {
++      "size": "1920x720",
++      "idiom": "tv",
++      "filename": "Top Shelf Image.imageset",
++      "role": "top-shelf-image"
 +    }
 +  ],
 +  "info": {
