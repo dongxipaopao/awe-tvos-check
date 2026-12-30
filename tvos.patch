@@ -619,10 +619,10 @@ index 0000000..affb442
 +}
 diff --git a/AweTV/TVPlayerScreen.swift b/AweTV/TVPlayerScreen.swift
 new file mode 100644
-index 0000000..9f607ed
+index 0000000..65d44f6
 --- /dev/null
 +++ b/AweTV/TVPlayerScreen.swift
-@@ -0,0 +1,305 @@
+@@ -0,0 +1,307 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -865,6 +865,7 @@ index 0000000..9f607ed
 +        let next = index + delta
 +        if items.indices.contains(next) {
 +            index = next
++            focus = .surface   // 换完一条把焦点还回画面，不然第二次按上下就跑去按钮上了
 +            flash(delta > 0 ? "下一条 \(next + 1)/\(items.count)" : "上一条 \(next + 1)/\(items.count)")
 +            return
 +        }
@@ -878,6 +879,7 @@ index 0000000..9f607ed
 +            guard !fresh.isEmpty else { flash("没有更多了"); return }
 +            items += fresh
 +            index = min(index + 1, items.count - 1)
++            focus = .surface
 +            flash("下一条 \(index + 1)/\(items.count)")
 +        }
 +    }
