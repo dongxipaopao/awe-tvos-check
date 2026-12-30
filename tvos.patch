@@ -410,10 +410,10 @@ index 0000000..8da500e
 +}
 diff --git a/AweTV/TVModel.swift b/AweTV/TVModel.swift
 new file mode 100644
-index 0000000..f2c42e7
+index 0000000..063b588
 --- /dev/null
 +++ b/AweTV/TVModel.swift
-@@ -0,0 +1,130 @@
+@@ -0,0 +1,189 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import Foundation
@@ -456,7 +456,18 @@ index 0000000..f2c42e7
 +    private var loaded = Set<String>()
 +    private var loading = false
 +
++    /// 瀑布流分页：每个 tab 自己的游标 / 是否到底 / 是否正在加载下一页
++    private var cursors: [String: String] = [:]
++    private var exhausted = Set<String>()
++    private var loadingMore = false
++    private var emptyStreak = 0
++    var isLoadingMore = false
++
++    /// 启动后自动翻几页（只给自动截图取证用，正常使用不设这个键）
++    var preloadPages: Int = UserDefaults.standard.integer(forKey: "tvPreloadPages")
++
 +    var isSignedIn: Bool { client.session == .signedIn }
++    var canLoadMore: Bool { !exhausted.contains(tab.rawValue) }
 +
 +    // MARK: 拉取
 +
@@ -476,6 +487,8 @@ index 0000000..f2c42e7
 +                let page = try await client.following(nil)
 +                posts = page.items
 +                cursor = page.next
++                cursors[t.rawValue] = page.next
++                if !page.hasMore { exhausted.insert(t.rawValue) }
 +            case .nearby:
 +                guard let city else { throw TVError.message("还没有可选的城市") }
 +                posts = try await client.nearby(city)
@@ -484,25 +497,71 @@ index 0000000..f2c42e7
 +                rooms = try await client.liveRooms(reset: true)
 +            }
 +            loaded.insert(t.rawValue)
++            emptyStreak = 0
 +            phase = .ready
 +        } catch {
 +            phase = .failed(Self.text(error))
 +        }
 +    }
 +
++    /// 往下翻一页。四条流都支持：推荐每批换一批、关注按游标、同城每批换一批、直播换 maxtime
 +    func loadMore() async {
-+        guard tab == .following, let cursor, !loading else { return }
-+        loading = true
-+        defer { loading = false }
-+        if let page = try? await client.following(cursor) {
-+            let known = Set(posts.map(\.id))
-+            posts += page.items.filter { !known.contains($0.id) }
-+            self.cursor = page.next
++        guard !loadingMore, !loading, !exhausted.contains(tab.rawValue) else { return }
++        loadingMore = true
++        isLoadingMore = true
++        defer { loadingMore = false; isLoadingMore = false }
++        let t = tab
++        var added = 0
++        do {
++            switch t {
++            case .recommended:
++                added = append(try await client.recommendedMore())
++            case .following:
++                guard isSignedIn else { exhausted.insert(t.rawValue); return }
++                let page = try await client.following(cursors[t.rawValue] ?? cursor)
++                cursors[t.rawValue] = page.next
++                added = append(page.items)
++                if !page.hasMore { exhausted.insert(t.rawValue) }
++            case .nearby:
++                guard let city else { exhausted.insert(t.rawValue); return }
++                added = append(try await client.nearby(city))
++            case .live:
++                added = appendRooms(try await client.liveRooms(reset: false))
++            }
++            if added == 0 {
++                emptyStreak += 1
++                if emptyStreak >= 3 { exhausted.insert(t.rawValue) }
++            } else {
++                emptyStreak = 0
++            }
++        } catch {
++            // 翻页失败就停在这里，不把已经显示的内容清掉
++            emptyStreak += 1
++            if emptyStreak >= 2 { exhausted.insert(t.rawValue) }
 +        }
++    }
++
++    @discardableResult
++    private func append(_ more: [Post]) -> Int {
++        let known = Set(posts.map(\.id))
++        let fresh = more.filter { !known.contains($0.id) }
++        posts += fresh
++        return fresh.count
++    }
++
++    @discardableResult
++    private func appendRooms(_ more: [LiveRoom]) -> Int {
++        let known = Set(rooms.map(\.id))
++        let fresh = more.filter { !known.contains($0.id) }
++        rooms += fresh
++        return fresh.count
 +    }
 +
 +    func reload() async {
 +        loaded.removeAll()
++        cursors.removeAll()
++        exhausted.removeAll()
++        emptyStreak = 0
 +        await load(force: true)
 +    }
 +
@@ -788,10 +847,10 @@ index 0000000..bf23c94
 +}
 diff --git a/AweTV/TVRootView.swift b/AweTV/TVRootView.swift
 new file mode 100644
-index 0000000..60e9717
+index 0000000..d01ebd4
 --- /dev/null
 +++ b/AweTV/TVRootView.swift
-@@ -0,0 +1,294 @@
+@@ -0,0 +1,344 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -926,47 +985,95 @@ index 0000000..60e9717
 +            } else if model.posts.isEmpty {
 +                empty
 +            } else {
-+                shelf
++                wall
 +            }
 +        }
 +    }
 +
-+    private var shelf: some View {
-+        ScrollView(.horizontal, showsIndicators: false) {
-+            LazyHStack(spacing: 30) {
-+                ForEach(Array(model.posts.enumerated()), id: \.element.id) { index, post in
-+                    Button {
-+                        playing = model.posts
-+                        playingIndex = index
-+                    } label: {
-+                        TVPosterCard(post: post)
-+                    }
-+                    .buttonStyle(TVCardStyle())
-+                    .id(post.id)
-+                    .onAppear {
-+                        if index >= model.posts.count - 3 { Task { await model.loadMore() } }
++    /// 海报墙：每行固定 5 张，往下滑到底自动续
++    private var wall: some View {
++        ScrollViewReader { proxy in
++            ScrollView(.vertical, showsIndicators: false) {
++                LazyVGrid(columns: wallColumns, spacing: 28) {
++                    ForEach(Array(model.posts.enumerated()), id: \.element.id) { index, post in
++                        Button {
++                            playing = model.posts
++                            playingIndex = index
++                        } label: {
++                            TVPosterCard(post: post)
++                        }
++                        .buttonStyle(TVCardStyle())
++                        .id(post.id)
++                        .onAppear {
++                            if index >= model.posts.count - 5 { Task { await model.loadMore() } }
++                        }
 +                    }
 +                }
++                .padding(.horizontal, 4)
++                .padding(.vertical, 20)
++
++                if model.isLoadingMore {
++                    ProgressView()
++                        .padding(.bottom, 28)
++                }
 +            }
-+            .padding(.horizontal, 12)
-+            .padding(.vertical, 34)
++            .task { await autoScroll(proxy) }
++        }
++    }
++
++    private var wallColumns: [GridItem] {
++        Array(repeating: GridItem(.flexible(), spacing: 24), count: 5)
++    }
++
++    /// 自动截图取证用：启动后滚到底、触发翻页，反复几次（正常使用不会走到这里）
++    private func autoScroll(_ proxy: ScrollViewProxy) async {
++        guard model.preloadPages > 0 else { return }
++        for _ in 0..<model.preloadPages {
++            try? await Task.sleep(for: .seconds(3))
++            if let last = model.posts.last {
++                withAnimation(.easeInOut(duration: 0.6)) { proxy.scrollTo(last.id, anchor: .bottom) }
++            }
++            try? await Task.sleep(for: .seconds(3))
 +        }
 +    }
 +
 +    private var liveGrid: some View {
-+        ScrollView {
-+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(400), spacing: 30), count: 4), spacing: 34) {
-+                ForEach(model.rooms) { room in
-+                    Button {
-+                        liveRoom = room
-+                    } label: {
-+                        TVLiveCard(room: room)
++        ScrollViewReader { proxy in
++            ScrollView(.vertical, showsIndicators: false) {
++                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 24), count: 4), spacing: 28) {
++                    ForEach(Array(model.rooms.enumerated()), id: \.element.id) { index, room in
++                        Button {
++                            liveRoom = room
++                        } label: {
++                            TVLiveCard(room: room)
++                        }
++                        .buttonStyle(TVCardStyle())
++                        .id(room.id)
++                        .onAppear {
++                            if index >= model.rooms.count - 4 { Task { await model.loadMore() } }
++                        }
 +                    }
-+                    .buttonStyle(TVCardStyle())
++                }
++                .padding(.horizontal, 4)
++                .padding(.vertical, 20)
++
++                if model.isLoadingMore {
++                    ProgressView()
++                        .padding(.bottom, 28)
 +                }
 +            }
-+            .padding(.horizontal, 12)
-+            .padding(.vertical, 24)
++            .task { await autoScrollRooms(proxy) }
++        }
++    }
++
++    private func autoScrollRooms(_ proxy: ScrollViewProxy) async {
++        guard model.preloadPages > 0 else { return }
++        for _ in 0..<model.preloadPages {
++            try? await Task.sleep(for: .seconds(3))
++            if let last = model.rooms.last {
++                withAnimation(.easeInOut(duration: 0.6)) { proxy.scrollTo(last.id, anchor: .bottom) }
++            }
++            try? await Task.sleep(for: .seconds(3))
 +        }
 +    }
 +
@@ -1031,9 +1138,9 @@ index 0000000..60e9717
 +
 +    var body: some View {
 +        ZStack(alignment: .bottomLeading) {
++            Color.black
 +            TVRemoteImage(url: post.poster ?? post.cover)
-+                .frame(width: 268, height: 400)
-+                .clipped()
++                .scaledToFill()
 +
 +            LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .center, endPoint: .bottom)
 +
@@ -1058,7 +1165,8 @@ index 0000000..60e9717
 +            }
 +            .padding(16)
 +        }
-+        .frame(width: 268, height: 400)
++        .aspectRatio(0.7, contentMode: .fit)
++        .clipped()
 +    }
 +}
 +
@@ -1067,9 +1175,9 @@ index 0000000..60e9717
 +
 +    var body: some View {
 +        ZStack(alignment: .bottomLeading) {
++            Color.black
 +            TVRemoteImage(url: room.cover)
-+                .frame(width: 400, height: 250)
-+                .clipped()
++                .scaledToFill()
 +            LinearGradient(colors: [.clear, .black.opacity(0.9)], startPoint: .center, endPoint: .bottom)
 +            VStack(alignment: .leading, spacing: 8) {
 +                Text(room.title)
@@ -1083,7 +1191,8 @@ index 0000000..60e9717
 +            }
 +            .padding(14)
 +        }
-+        .frame(width: 400, height: 250)
++        .aspectRatio(1.6, contentMode: .fit)
++        .clipped()
 +    }
 +}
 diff --git a/AweTV/TVTheme.swift b/AweTV/TVTheme.swift
@@ -1798,7 +1907,7 @@ index 8cffa31..b48e4a7 100644
      }
  }
 diff --git a/Packages/AweCore/Sources/AweCore/Public/AweClient.swift b/Packages/AweCore/Sources/AweCore/Public/AweClient.swift
-index 2111290..ecc1b99 100644
+index 2111290..0411347 100644
 --- a/Packages/AweCore/Sources/AweCore/Public/AweClient.swift
 +++ b/Packages/AweCore/Sources/AweCore/Public/AweClient.swift
 @@ -2,7 +2,9 @@
@@ -1864,10 +1973,20 @@ index 2111290..ecc1b99 100644
          for _ in 0..<(FeedSource.current == .app ? 2 : 0) {
              if let items = try? await HomeFeed.posts(), !items.isEmpty { return items.map(Post.init) }
              try Task.checkCancellation()
-@@ -162,10 +185,15 @@ public final class AweClient {
+@@ -162,10 +185,25 @@ public final class AweClient {
              }
              return []
          }
++        #endif
++    }
++
++    /// 大屏瀑布流的下一页：推荐每叫一次就换一批（HomeFeed 自己递增轮次）
++    public func recommendedMore() async throws -> [Post] {
++        #if os(tvOS)
++        let items = try await HomeFeed.posts()
++        return items.map(Post.init)
++        #else
++        return try await recommended()
 +        #endif
      }
  
@@ -1880,7 +1999,7 @@ index 2111290..ecc1b99 100644
      }
  
      public func post(_ id: String) async throws -> Post { try await wrap { Post(try await self.bridge.awemeDetail(id)) } }
-@@ -329,10 +357,14 @@ public final class AweClient {
+@@ -329,10 +367,14 @@ public final class AweClient {
      // MARK: 直播
  
      public func liveRooms(reset: Bool) async throws -> [LiveRoom] {
