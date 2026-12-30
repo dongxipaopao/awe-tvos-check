@@ -847,10 +847,10 @@ index 0000000..bf23c94
 +}
 diff --git a/AweTV/TVRootView.swift b/AweTV/TVRootView.swift
 new file mode 100644
-index 0000000..d01ebd4
+index 0000000..399fb08
 --- /dev/null
 +++ b/AweTV/TVRootView.swift
-@@ -0,0 +1,344 @@
+@@ -0,0 +1,349 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -1022,7 +1022,7 @@ index 0000000..d01ebd4
 +    }
 +
 +    private var wallColumns: [GridItem] {
-+        Array(repeating: GridItem(.flexible(), spacing: 24), count: 5)
++        Array(repeating: GridItem(.fixed(TVPosterCard.size.width), spacing: 24), count: 5)
 +    }
 +
 +    /// 自动截图取证用：启动后滚到底、触发翻页，反复几次（正常使用不会走到这里）
@@ -1040,7 +1040,7 @@ index 0000000..d01ebd4
 +    private var liveGrid: some View {
 +        ScrollViewReader { proxy in
 +            ScrollView(.vertical, showsIndicators: false) {
-+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 24), count: 4), spacing: 28) {
++                LazyVGrid(columns: Array(repeating: GridItem(.fixed(TVLiveCard.size.width), spacing: 24), count: 4), spacing: 28) {
 +                    ForEach(Array(model.rooms.enumerated()), id: \.element.id) { index, room in
 +                        Button {
 +                            liveRoom = room
@@ -1134,13 +1134,16 @@ index 0000000..d01ebd4
 +// MARK: - 卡片
 +
 +struct TVPosterCard: View {
++    /// 固定卡片尺寸：不管封面是什么比例，一律填满再裁掉，绝不让图片把格子撑变形
++    static let size = CGSize(width: 320, height: 464)
 +    let post: Post
 +
 +    var body: some View {
 +        ZStack(alignment: .bottomLeading) {
 +            Color.black
 +            TVRemoteImage(url: post.poster ?? post.cover)
-+                .scaledToFill()
++                .frame(width: Self.size.width, height: Self.size.height)
++                .clipped()
 +
 +            LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .center, endPoint: .bottom)
 +
@@ -1165,19 +1168,21 @@ index 0000000..d01ebd4
 +            }
 +            .padding(16)
 +        }
-+        .aspectRatio(0.7, contentMode: .fit)
-+        .clipped()
++        .frame(width: Self.size.width, height: Self.size.height)
++        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
 +    }
 +}
 +
 +struct TVLiveCard: View {
++    static let size = CGSize(width: 400, height: 250)
 +    let room: LiveRoom
 +
 +    var body: some View {
 +        ZStack(alignment: .bottomLeading) {
 +            Color.black
 +            TVRemoteImage(url: room.cover)
-+                .scaledToFill()
++                .frame(width: Self.size.width, height: Self.size.height)
++                .clipped()
 +            LinearGradient(colors: [.clear, .black.opacity(0.9)], startPoint: .center, endPoint: .bottom)
 +            VStack(alignment: .leading, spacing: 8) {
 +                Text(room.title)
@@ -1191,8 +1196,8 @@ index 0000000..d01ebd4
 +            }
 +            .padding(14)
 +        }
-+        .aspectRatio(1.6, contentMode: .fit)
-+        .clipped()
++        .frame(width: Self.size.width, height: Self.size.height)
++        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
 +    }
 +}
 diff --git a/AweTV/TVTheme.swift b/AweTV/TVTheme.swift
