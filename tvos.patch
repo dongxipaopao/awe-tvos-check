@@ -410,7 +410,7 @@ index 0000000..8da500e
 +}
 diff --git a/AweTV/TVModel.swift b/AweTV/TVModel.swift
 new file mode 100644
-index 0000000..063b588
+index 0000000..b92c36c
 --- /dev/null
 +++ b/AweTV/TVModel.swift
 @@ -0,0 +1,189 @@
@@ -488,7 +488,7 @@ index 0000000..063b588
 +                posts = page.items
 +                cursor = page.next
 +                cursors[t.rawValue] = page.next
-+                if !page.hasMore { exhausted.insert(t.rawValue) }
++                if page.next == nil { exhausted.insert(t.rawValue) }
 +            case .nearby:
 +                guard let city else { throw TVError.message("还没有可选的城市") }
 +                posts = try await client.nearby(city)
@@ -521,7 +521,7 @@ index 0000000..063b588
 +                let page = try await client.following(cursors[t.rawValue] ?? cursor)
 +                cursors[t.rawValue] = page.next
 +                added = append(page.items)
-+                if !page.hasMore { exhausted.insert(t.rawValue) }
++                if page.next == nil { exhausted.insert(t.rawValue) }
 +            case .nearby:
 +                guard let city else { exhausted.insert(t.rawValue); return }
 +                added = append(try await client.nearby(city))
