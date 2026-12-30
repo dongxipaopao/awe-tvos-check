@@ -1,29 +1,16 @@
-An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=4):
-Simulator device failed to launch com.huami.awetv.
-Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=4):
-	The request to open "com.huami.awetv" failed.
+com.huami.awetv: 6755
 --- launch state ---
-An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=4):
-Simulator device failed to launch com.huami.awetv.
-Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=4):
-	The request to open "com.huami.awetv" failed.
-An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=4):
-Simulator device failed to launch com.huami.awetv.
-Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=4):
-	The request to open "com.huami.awetv" failed.
-An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=4):
-Simulator device failed to launch com.huami.awetv.
-Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=4):
-	The request to open "com.huami.awetv" failed.
-An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=4):
-Simulator device failed to launch com.huami.awetv.
-Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=4):
-	The request to open "com.huami.awetv" failed.
-An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=4):
-Simulator device failed to launch com.huami.awetv.
-Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=4):
-	The request to open "com.huami.awetv" failed.
-An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=4):
-Simulator device failed to launch com.huami.awetv.
-Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=4):
-	The request to open "com.huami.awetv" failed.
+6755	0	UIKitApplication:com.huami.awetv[7c09][rb-legacy]
+6755	0	UIKitApplication:com.huami.awetv[7c09][rb-legacy]
+com.huami.awetv: 8277
+8277	0	UIKitApplication:com.huami.awetv[6283][rb-legacy]
+com.huami.awetv: 9535
+9535	0	UIKitApplication:com.huami.awetv[1602][rb-legacy]
+com.huami.awetv: 10864
+10864	0	UIKitApplication:com.huami.awetv[532f][rb-legacy]
+com.huami.awetv: 12258
+12258	0	UIKitApplication:com.huami.awetv[d9c6][rb-legacy]
+com.huami.awetv: 13622
+13622	0	UIKitApplication:com.huami.awetv[ed35][rb-legacy]
+com.huami.awetv: 15017
+15017	0	UIKitApplication:com.huami.awetv[d9af][rb-legacy]
