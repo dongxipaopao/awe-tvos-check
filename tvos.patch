@@ -22,10 +22,10 @@ index 0000000..cf39f87
 +}
 diff --git a/AweTV/TVCommentsPanel.swift b/AweTV/TVCommentsPanel.swift
 new file mode 100644
-index 0000000..b88b2ca
+index 0000000..cc30a3c
 --- /dev/null
 +++ b/AweTV/TVCommentsPanel.swift
-@@ -0,0 +1,121 @@
+@@ -0,0 +1,122 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -59,6 +59,7 @@ index 0000000..b88b2ca
 +                }
 +                .buttonStyle(.plain)
 +            }
++            .focusSection()
 +
 +            if loading, items.isEmpty {
 +                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -149,10 +150,10 @@ index 0000000..b88b2ca
 +}
 diff --git a/AweTV/TVLive.swift b/AweTV/TVLive.swift
 new file mode 100644
-index 0000000..64b97d1
+index 0000000..f55d2eb
 --- /dev/null
 +++ b/AweTV/TVLive.swift
-@@ -0,0 +1,136 @@
+@@ -0,0 +1,137 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AVFoundation
 +import AweCore
@@ -188,6 +189,7 @@ index 0000000..64b97d1
 +                        }
 +                    }
 +                    .padding(.vertical, 10)
++                    .focusSection()
 +                }
 +            }
 +            .padding(48)
@@ -291,10 +293,10 @@ index 0000000..64b97d1
 +}
 diff --git a/AweTV/TVLoginView.swift b/AweTV/TVLoginView.swift
 new file mode 100644
-index 0000000..8da500e
+index 0000000..af6c12b
 --- /dev/null
 +++ b/AweTV/TVLoginView.swift
-@@ -0,0 +1,113 @@
+@@ -0,0 +1,114 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -359,6 +361,7 @@ index 0000000..8da500e
 +                .frame(width: 540, alignment: .leading)
 +            }
 +            .padding(56)
++            .focusSection()
 +            .background(RoundedRectangle(cornerRadius: 34, style: .continuous).fill(TVPalette.ink.opacity(0.96)))
 +            .overlay(RoundedRectangle(cornerRadius: 34, style: .continuous).strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
 +        }
@@ -619,15 +622,16 @@ index 0000000..affb442
 +}
 diff --git a/AweTV/TVPlayerScreen.swift b/AweTV/TVPlayerScreen.swift
 new file mode 100644
-index 0000000..3b87e61
+index 0000000..395520b
 --- /dev/null
 +++ b/AweTV/TVPlayerScreen.swift
-@@ -0,0 +1,336 @@
+@@ -0,0 +1,376 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
 +
-+/// 全屏看一条：上下一条、暂停、评论、点赞收藏关注。遥控器上下左右选按钮，播放/暂停键直接控制播放。
++/// 全屏看一条：上下一条、暂停、评论、点赞收藏关注。
++/// 打开就是纯画面，没有任何控件；按一下确认键才出进度条和按钮，再按一下收回去。
 +struct TVPlayerScreen: View {
 +    let onClose: () -> Void
 +    let onLoadMore: @MainActor () async -> [Post]
@@ -635,7 +639,11 @@ index 0000000..3b87e61
 +    @State private var items: [Post]
 +    @State private var index: Int
 +    @State private var pool = PlayerPool()
++    @State private var surface = TVVideoSurface(frame: .zero)
 +    @State private var showComments = false
++    @State private var controls = false
++    @State private var hintVisible = false
++    @State private var hintTask: Task<Void, Never>?
 +    @State private var liked = Set<String>()
 +    @State private var collected = Set<String>()
 +    @State private var followed = Set<String>()
@@ -664,28 +672,40 @@ index 0000000..3b87e61
 +        ZStack(alignment: .bottom) {
 +            Color.black.ignoresSafeArea()
 +
-+            TVVideoSurfaceView(pool: pool, id: post.id)
++            TVVideoSurfaceView(surface: surface, pool: pool, id: post.id)
 +                .ignoresSafeArea()
 +
-+            // 透明的聚焦层：遥控器上下 = 上一条/下一条，按下 = 暂停/继续
-+            Color.white.opacity(0.001)
-+                .contentShape(Rectangle())
-+                .focusable()
-+                .focused($focus, equals: .surface)
-+                .prefersDefaultFocus(true, in: playerScope)
-+                .onMoveCommand { direction in swipe(direction) }
-+                .onTapGesture { focus = .actions }
-+                .ignoresSafeArea()
++            // 整屏一层「按确认键」的按钮：真机上 .focusable() + onTapGesture 只出焦点、不响应确认键，
++            // 所以用真正的 Button，再把系统焦点特效关掉，画面保持干净
++            Button {
++                toggleControls()
++            } label: {
++                Color.white.opacity(0.001)
++                    .contentShape(Rectangle())
++            }
++            .buttonStyle(TVSurfaceButtonStyle())
++            .focusEffectDisabled()
++            .focused($focus, equals: .surface)
++            .prefersDefaultFocus(true, in: playerScope)
++            .onMoveCommand { direction in
++                if !controls { swipe(direction) }
++            }
++            .disabled(showComments)
++            .ignoresSafeArea()
 +
-+            LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .center, endPoint: .bottom)
-+                .frame(height: 420)
-+                .frame(maxHeight: .infinity, alignment: .bottom)
-+                .allowsHitTesting(false)
++            if controls {
++                LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .center, endPoint: .bottom)
++                    .frame(height: 420)
++                    .frame(maxHeight: .infinity, alignment: .bottom)
++                    .allowsHitTesting(false)
 +
-+            bottomBar
++                bottomBar
++                    .disabled(showComments)
++                    .transition(.opacity)
++            }
 +
-+            // 焦点在画面上时给一条明确提示；焦点跑到按钮行上时这条会消失，两种状态一眼能分开
-+            if focus == .surface && !showComments {
++            // 打开和每次切换之后各来一次：3 秒后出现，停 3 秒自己消失
++            if hintVisible && !controls && !showComments {
 +                HStack(spacing: 10) {
 +                    Image(systemName: "chevron.up.chevron.down")
 +                        .font(.system(size: 20, weight: .semibold))
@@ -724,41 +744,54 @@ index 0000000..3b87e61
 +        .defaultFocus($focus, .surface)
 +        // 兜底：焦点万一落在按钮行上，方向键上/下也照样切视频（评论面板打开时不拦）
 +        .onMoveCommand { direction in
-+            guard !showComments else { return }
++            guard !showComments, !controls else { return }
 +            swipe(direction)
 +        }
 +        .task(id: post.id) {
 +            pool.focus(post)
++            // 绑定画面要放在 focus 之后：先 focus 才会给这条分配播放器，
++            // 顺序反过来就会绑到一个还不存在的槽，画面永远是黑的（真机有声无画的根因）
++            pool.attach(surface, to: post.id)
 +            let near = items[max(0, index - 1)...min(items.count - 1, index + 1)]
 +            pool.prepare(near: Array(near))
 +            AweClient.shared.reportWatching(post, previousSeen: false)
++            cue()
 +        }
 +        .task { await autoStep() }
 +        .task {
 +            // 打开播放页时焦点常常落空（defaultFocus 在模拟器上不稳），先把焦点按到画面上，
 +            // 否则第一次按上下只会挪焦点，不会换视频
 +            try? await Task.sleep(for: .milliseconds(500))
-+            if !showComments { focus = .surface }
++            if !showComments, !controls { focus = .surface }
 +        }
 +        .task {
-+            // 截图取证用：-tvFocusActions 1 时把焦点挪到按钮行，用来证明两种焦点状态不一样
-+            guard UserDefaults.standard.bool(forKey: "tvFocusActions") else { return }
-+            try? await Task.sleep(for: .seconds(6))
-+            focus = .actions
++            // 截图取证用：-tvFocusActions 1 出控件并把焦点挪到按钮行，-tvPlayerControls 1 只出控件
++            let ud = UserDefaults.standard
++            if ud.bool(forKey: "tvFocusActions") || ud.bool(forKey: "tvPlayerControls") {
++                try? await Task.sleep(for: .seconds(3))
++                controls = true
++                focus = .actions
++            }
 +        }
-+        .onDisappear { pool.stop() }
++        .onDisappear {
++            hintTask?.cancel()
++            pool.stop()
++        }
 +        .onPlayPauseCommand { pool.togglePause() }
 +        .onExitCommand {
 +            if showComments {
 +                showComments = false
++            } else if controls {
++                // 先收控件，再按一次才退出
++                hideControls()
 +            } else if focus == .actions {
-+                // 先从按钮行回到画面，再按一次才退出
 +                focus = .surface
 +            } else {
 +                onClose()
 +            }
 +        }
 +        .animation(.easeOut(duration: 0.2), value: showComments)
++        .animation(.easeOut(duration: 0.2), value: controls)
 +    }
 +
 +    // MARK: 底部
@@ -790,73 +823,46 @@ index 0000000..3b87e61
 +
 +                Spacer(minLength: 20)
 +
-+                HStack(spacing: 14) {
-+                    Button {
-+                        step(-1)
-+                    } label: {
-+                        Label("上一条", systemImage: "chevron.up")
-+                    }
-+                    .buttonStyle(TVPillStyle())
-+
-+                    Button {
-+                        step(1)
-+                    } label: {
-+                        Label("下一条", systemImage: "chevron.down")
-+                    }
-+                    .buttonStyle(TVPillStyle())
-+
-+                    Button {
-+                        pool.togglePause()
-+                    } label: {
-+                        Label(pool.clock.isPaused ? "播放" : "暂停",
-+                              systemImage: pool.clock.isPaused ? "play.fill" : "pause.fill")
-+                    }
-+                    .buttonStyle(TVPillStyle())
-+
-+                    Button {
-+                        showComments = true
-+                    } label: {
-+                        Label(TVFormat.count(post.comments), systemImage: "text.bubble.fill")
-+                    }
-+                    .buttonStyle(TVPillStyle())
-+
-+                    Button {
-+                        Task { await like() }
-+                    } label: {
-+                        Label(TVFormat.count(post.likes + (isLiked ? 1 : 0)),
-+                              systemImage: isLiked ? "heart.fill" : "heart")
-+                    }
-+                    .buttonStyle(TVPillStyle())
-+                    .focused($focus, equals: .actions)
-+
-+                    Button {
-+                        Task { await collect() }
-+                    } label: {
-+                        Label(isCollected ? "已收藏" : "收藏",
-+                              systemImage: isCollected ? "bookmark.fill" : "bookmark")
-+                    }
-+                    .buttonStyle(TVPillStyle())
-+
-+                    Button {
-+                        Task { await follow() }
-+                    } label: {
-+                        Label(isFollowed ? "已关注" : "关注",
-+                              systemImage: isFollowed ? "checkmark" : "person.badge.plus")
-+                    }
-+                    .buttonStyle(TVPillStyle())
-+
-+                    Button {
-+                        onClose()
-+                    } label: {
-+                        Label("关闭", systemImage: "xmark")
-+                    }
-+                    .buttonStyle(TVPillStyle())
++                // 一排同样大小的圆按钮：以前是带文字的胶囊，长短不一、爱心的数字一多还会换行，
++                // 整排高低不齐（七上八下）。现在固定 92×92，数字放图标下面，整排一眼齐。
++                HStack(spacing: 16) {
++                    circle("chevron.up") { step(-1) }
++                    circle("chevron.down") { step(1) }
++                    circle(pool.clock.isPaused ? "play.fill" : "pause.fill") { pool.togglePause() }
++                    circle("text.bubble.fill", TVFormat.count(post.comments)) { showComments = true }
++                    circle(isLiked ? "heart.fill" : "heart",
++                           TVFormat.count(post.likes + (isLiked ? 1 : 0)),
++                           active: isLiked) { Task { await like() } }
++                        .focused($focus, equals: .actions)
++                    circle(isCollected ? "bookmark.fill" : "bookmark", nil, active: isCollected) { Task { await collect() } }
++                    circle(isFollowed ? "checkmark" : "person.badge.plus", nil, active: isFollowed) { Task { await follow() } }
++                    circle("xmark") { onClose() }
 +                }
 +            }
 +        }
 +        .padding(.horizontal, 70)
 +        .padding(.bottom, 46)
 +        .padding(.top, 30)
++    }
++
++    private func circle(_ icon: String, _ text: String? = nil, active: Bool = false,
++                        action: @escaping () -> Void) -> some View {
++        Button(action: action) {
++            VStack(spacing: 1) {
++                Image(systemName: icon)
++                    .font(.system(size: 28, weight: .semibold))
++                if let text {
++                    Text(text)
++                        .font(.system(size: 13, weight: .medium))
++                        .monospacedDigit()
++                        .lineLimit(1)
++                        .minimumScaleFactor(0.7)
++                }
++            }
++            .frame(width: 92, height: 92)
++            .contentShape(Circle())
++        }
++        .buttonStyle(TVCircleStyle(active: active))
 +    }
 +
 +    private var progress: some View {
@@ -880,6 +886,38 @@ index 0000000..3b87e61
 +    }
 +
 +    // MARK: 操作
++
++    private func toggleControls() {
++        if controls {
++            hideControls()
++        } else {
++            controls = true
++            focus = .actions
++            hintVisible = false
++        }
++    }
++
++    private func hideControls() {
++        controls = false
++        focus = .surface
++    }
++
++    /// 打开播放页、以及每次切换之后各来一次提示：3 秒后出现，停 3 秒自己消失。
++    /// `-tvHintSeconds N` 只是给 CI 截图把停留时间拉长，逻辑同一条。
++    private func cue() {
++        hintTask?.cancel()
++        hintVisible = false
++        let custom = UserDefaults.standard.double(forKey: "tvHintSeconds")
++        let stay = custom > 0 ? custom : 3
++        hintTask = Task {
++            try? await Task.sleep(for: .seconds(3))
++            guard !Task.isCancelled else { return }
++            hintVisible = true
++            try? await Task.sleep(for: .seconds(stay))
++            guard !Task.isCancelled else { return }
++            hintVisible = false
++        }
++    }
 +
 +    /// 遥控器上下：-1 上一条，+1 下一条。到末尾就去要新的一批
 +    private func swipe(_ direction: MoveCommandDirection) {
@@ -918,9 +956,14 @@ index 0000000..3b87e61
 +        let n = UserDefaults.standard.integer(forKey: "tvPlayerSteps")
 +        guard n > 0 else { return }
 +        for _ in 0..<n {
-+            try? await Task.sleep(for: .seconds(4))
++            try? await Task.sleep(for: .seconds(6))
 +            step(1)
 +        }
++        // 截图取证用：切完之后把提示停在画面上，好截到「切换之后也会出现」这一帧。
++        // 正常使用走 cue()：3 秒后出现、停 3 秒自己消失
++        try? await Task.sleep(for: .seconds(4))
++        hintTask?.cancel()
++        if !controls { hintVisible = true }
 +    }
 +
 +    private func flash(_ text: String) {
@@ -961,10 +1004,10 @@ index 0000000..3b87e61
 +}
 diff --git a/AweTV/TVRootView.swift b/AweTV/TVRootView.swift
 new file mode 100644
-index 0000000..f85838c
+index 0000000..b46bb67
 --- /dev/null
 +++ b/AweTV/TVRootView.swift
-@@ -0,0 +1,358 @@
+@@ -0,0 +1,378 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -977,6 +1020,7 @@ index 0000000..f85838c
 +    @State private var showLogin = false
 +    @State private var showCities = false
 +    @State private var liveRoom: LiveRoom?
++    @FocusState private var focusedTab: TVModel.Tab?
 +    @Namespace private var tabScope
 +
 +    var body: some View {
@@ -988,8 +1032,12 @@ index 0000000..f85838c
 +                content
 +            }
 +            .padding(.horizontal, 72)
-+            .padding(.top, 44)
-+            .padding(.bottom, 48)
++            // 上下边距按 Dong 的要求缩到原来的 1/4（原来是 44 / 48）
++            .padding(.top, 11)
++            .padding(.bottom, 12)
++            // 有弹窗（登录 / 选城市 / 直播 / 播放页）时，底下这层不再接遥控器：
++            // 否则方向键会跑到后面看不见的海报墙上，弹窗里的光标就不动
++            .disabled(showLogin || showCities || liveRoom != nil || playingIndex != nil)
 +
 +            if let index = playingIndex {
 +                TVPlayerScreen(posts: playing, start: index,
@@ -1057,6 +1105,7 @@ index 0000000..f85838c
 +                        Text(tab.rawValue)
 +                    }
 +                    .buttonStyle(TVPillStyle(active: model.tab == tab))
++                    .focused($focusedTab, equals: tab)
 +                    .prefersDefaultFocus(tab == model.tab, in: tabScope)
 +                }
 +            }
@@ -1141,6 +1190,13 @@ index 0000000..f85838c
 +                }
 +            }
 +            .task { await autoScroll(proxy) }
++            // 返回键：先回到最上面、焦点落到当前这个 tab 上；再按一次（焦点在 tab 上，这里接不到）就交给系统退出
++            .onExitCommand {
++                if let first = model.posts.first {
++                    withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo(first.id, anchor: .top) }
++                }
++                focusedTab = model.tab
++            }
 +        }
 +    }
 +
@@ -1186,6 +1242,13 @@ index 0000000..f85838c
 +                }
 +            }
 +            .task { await autoScrollRooms(proxy) }
++            // 返回键同上：回顶、焦点回当前 tab，再按一次才退出
++            .onExitCommand {
++                if let first = model.rooms.first {
++                    withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo(first.id, anchor: .top) }
++                }
++                focusedTab = model.tab
++            }
 +        }
 +    }
 +
@@ -1325,10 +1388,10 @@ index 0000000..f85838c
 +}
 diff --git a/AweTV/TVTheme.swift b/AweTV/TVTheme.swift
 new file mode 100644
-index 0000000..09abcdb
+index 0000000..cecab86
 --- /dev/null
 +++ b/AweTV/TVTheme.swift
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,182 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import SwiftUI
 +
@@ -1420,6 +1483,43 @@ index 0000000..09abcdb
 +    }
 +}
 +
++/// 全屏那层「按确认键」的按钮：只保留可点区域，不画任何东西
++struct TVSurfaceButtonStyle: ButtonStyle {
++    func makeBody(configuration: Configuration) -> some View { configuration.label }
++}
++
++/// 播放器上的圆按钮：图标（可选下面一行数字），尺寸统一 92×92，整排不会七上八下。
++struct TVCircleStyle: ButtonStyle {
++    var active = false
++
++    func makeBody(configuration: Configuration) -> some View { Skin(configuration: configuration, active: active) }
++
++    private struct Skin: View {
++        let configuration: Configuration
++        let active: Bool
++        @Environment(\.isFocused) private var focused
++
++        var body: some View {
++            configuration.label
++                .foregroundStyle(focused || active ? Color.black : TVPalette.text)
++                .background {
++                    if active {
++                        Circle().fill(TVPalette.accent)
++                    } else {
++                        Circle().fill(Color.white.opacity(focused ? 0.18 : 0.10))
++                    }
++                }
++                .overlay {
++                    if focused {
++                        Circle().strokeBorder(Color.white.opacity(0.95), lineWidth: 3)
++                    }
++                }
++                .scaleEffect(focused ? 1.06 : 1)
++                .animation(.easeOut(duration: 0.14), value: focused)
++        }
++    }
++}
++
 +// MARK: - 小工具
 +
 +enum TVFormat {
@@ -1476,10 +1576,10 @@ index 0000000..09abcdb
 +}
 diff --git a/AweTV/TVVideoSurface.swift b/AweTV/TVVideoSurface.swift
 new file mode 100644
-index 0000000..a67d584
+index 0000000..44c9d37
 --- /dev/null
 +++ b/AweTV/TVVideoSurface.swift
-@@ -0,0 +1,69 @@
+@@ -0,0 +1,119 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AVFoundation
 +import AweCore
@@ -1487,25 +1587,46 @@ index 0000000..a67d584
 +import UIKit
 +
 +/// 只负责显示画面：换播放器时新画面叠在旧画面上面，等它真有帧了才撤掉旧的，所以不会黑一下。
++///
++/// 真机「有声无画」的修法：画面只能靠这块视图自己守。以前只有 SwiftUI 的 updateUIView 会调 attach，
++/// 而它可能在播放器还没建好时就跑过一遍（拿到 nil，把图层清空），之后没有任何人再补——声音照放、画面全黑。
++/// 所以这里：show 时自己把图层挂回图层树、布局时再确认一次、播放器换片源时也确认一次；
++/// 图层尺寸拿不到 bounds 就退到窗口尺寸，避免在真机上以零尺寸加进来。
 +final class TVVideoSurface: UIView, PlayerSurface {
 +    private var layers: [AVPlayerLayer] = []
++    private var current: AVPlayer?
 +    private var ready: NSKeyValueObservation?
++    private var itemWatch: NSKeyValueObservation?
 +    private weak var stream: CALayer?
 +    var gravity: AVLayerVideoGravity = .resizeAspect
 +
++    override init(frame: CGRect) {
++        super.init(frame: frame)
++        backgroundColor = .black
++        isUserInteractionEnabled = false
++    }
++
++    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
++
 +    func show(_ player: AVPlayer?) {
++        current = player
 +        guard let player else {
 +            ready = nil
++            itemWatch = nil
 +            if stream?.superlayer === layer { stream?.removeFromSuperlayer() }
 +            stream = nil
 +            layers.forEach { $0.player = nil; $0.removeFromSuperlayer() }
 +            layers = []
 +            return
 +        }
-+        if layers.last?.player === player { return }
++        if let l = layers.first(where: { $0.player === player }) {
++            if l.superlayer !== layer { layer.addSublayer(l) }
++            l.frame = videoBounds
++            return
++        }
 +        let l = AVPlayerLayer(player: player)
 +        l.videoGravity = gravity
-+        l.frame = bounds
++        l.frame = videoBounds
 +        layer.addSublayer(l)
 +        layers.append(l)
 +        ready = l.observe(\.isReadyForDisplay, options: [.initial, .new]) { [weak self, weak l] _, _ in
@@ -1515,35 +1636,64 @@ index 0000000..a67d584
 +                self.layers = [l]
 +            }
 +        }
++        // 同一个播放器换片源（接着放下一条）时，图层可能已经被摘掉，重新挂回来
++        itemWatch = player.observe(\.currentItem, options: [.new]) { [weak self] _, _ in
++            DispatchQueue.main.async { self?.reassert() }
++        }
++        setNeedsLayout()
 +    }
 +
 +    func show(live l: CALayer) {
 +        show(nil)
 +        stream = l
-+        l.frame = bounds
++        l.frame = videoBounds
 +        (l as? AVSampleBufferDisplayLayer)?.videoGravity = .resizeAspect
 +        layer.addSublayer(l)
++        setNeedsLayout()
 +    }
 +
 +    override func layoutSubviews() {
 +        super.layoutSubviews()
 +        CATransaction.begin()
 +        CATransaction.setDisableActions(true)
-+        layers.forEach { $0.frame = bounds }
-+        if stream?.superlayer === layer { stream?.frame = bounds }
++        let b = videoBounds
++        layers.forEach { $0.frame = b }
++        if stream?.superlayer === layer { stream?.frame = b }
 +        CATransaction.commit()
++        // 布局完再确认一次：现在该显示的那一路还在图层树里
++        if let player = current,
++           !layers.contains(where: { $0.player === player && $0.superlayer === layer }) {
++            show(player)
++        }
++    }
++
++    /// 图层尺寸：还没布局时 bounds 是零，真机上这样加进去就永远不显示画面
++    private var videoBounds: CGRect {
++        if bounds.width > 1, bounds.height > 1 { return bounds }
++        if let w = window?.bounds, w.width > 1 { return w }
++        return UIScreen.main.bounds
++    }
++
++    /// 现在该显示的画面还在不在，不在就补回去
++    private func reassert() {
++        guard let player = current else { return }
++        if let l = layers.first(where: { $0.player === player }) {
++            if l.superlayer !== layer { layer.addSublayer(l) }
++            if l.frame != videoBounds { l.frame = videoBounds }
++        } else {
++            show(player)
++        }
 +    }
 +}
 +
++/// 画面视图由外面持有（播放页里是 @State），这样绑定播放器的时机由页面自己控制，
++/// 不用赌 SwiftUI 什么时候回调 updateUIView。
 +struct TVVideoSurfaceView: UIViewRepresentable {
++    let surface: TVVideoSurface
 +    let pool: PlayerPool
 +    let id: String
 +
-+    func makeUIView(context: Context) -> TVVideoSurface {
-+        let v = TVVideoSurface()
-+        v.backgroundColor = .black
-+        return v
-+    }
++    func makeUIView(context: Context) -> TVVideoSurface { surface }
 +
 +    func updateUIView(_ view: TVVideoSurface, context: Context) {
 +        pool.attach(view, to: id)
