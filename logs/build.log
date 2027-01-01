@@ -351,7 +351,7 @@ open func unlock()}
         let script = "(function (raw) {" + DouyinBridge.requestJS + "\n" + body + "})"
                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                      await 
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift:298:37: warning: capture of 's' with non-Sendable type 'PlayerPool.Slot?' in a '@Sendable' closure
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift:318:37: warning: capture of 's' with non-Sendable type 'PlayerPool.Slot?' in a '@Sendable' closure
                 guard let self, let s, s.postID == self.currentID, !s.leads else { return }
                                     ^
 /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift:38:25: note: class 'Slot' does not conform to the 'Sendable' protocol
