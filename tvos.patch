@@ -3894,10 +3894,10 @@ index 0000000..affb442
 +}
 diff --git a/AweTV/TVPlayerScreen.swift b/AweTV/TVPlayerScreen.swift
 new file mode 100644
-index 0000000..0d9c654
+index 0000000..b6d9791
 --- /dev/null
 +++ b/AweTV/TVPlayerScreen.swift
-@@ -0,0 +1,381 @@
+@@ -0,0 +1,337 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -3914,8 +3914,6 @@ index 0000000..0d9c654
 +    @State private var surface = TVVideoSurface(frame: .zero)
 +    @State private var showComments = false
 +    @State private var controls = false
-+    @State private var hintVisible = false
-+    @State private var hintTask: Task<Void, Never>?
 +    @State private var liked = Set<String>()
 +    @State private var collected = Set<String>()
 +    @State private var followed = Set<String>()
@@ -3977,23 +3975,6 @@ index 0000000..0d9c654
 +                    .transition(.opacity)
 +            }
 +
-+            // 打开和每次切换之后各来一次：3 秒后出现，停 3 秒自己消失
-+            if hintVisible && !controls && !showComments {
-+                HStack(spacing: 10) {
-+                    Image(systemName: "chevron.up.chevron.down")
-+                        .font(.system(size: 20, weight: .semibold))
-+                    Text("上下切换视频")
-+                        .font(.system(size: 22, weight: .medium))
-+                }
-+                .foregroundStyle(.white.opacity(0.92))
-+                .padding(.horizontal, 24)
-+                .padding(.vertical, 12)
-+                .background(Capsule().fill(.black.opacity(0.45)))
-+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-+                .padding(.top, 46)
-+                .allowsHitTesting(false)
-+            }
-+
 +            if !hint.isEmpty {
 +                Text(hint)
 +                    .font(.system(size: 22, weight: .medium))
@@ -4028,7 +4009,6 @@ index 0000000..0d9c654
 +            let near = items[max(0, index - 1)...min(items.count - 1, index + 1)]
 +            pool.prepare(near: Array(near))
 +            AweClient.shared.reportWatching(post, previousSeen: false)
-+            cue()
 +        }
 +        .task { await autoStep() }
 +        .task {
@@ -4047,7 +4027,6 @@ index 0000000..0d9c654
 +            }
 +        }
 +        .onDisappear {
-+            hintTask?.cancel()
 +            pool.stop()
 +        }
 +        .onPlayPauseCommand { pool.togglePause() }
@@ -4170,30 +4149,12 @@ index 0000000..0d9c654
 +        } else {
 +            controls = true
 +            focus = .actions
-+            hintVisible = false
 +        }
 +    }
 +
 +    private func hideControls() {
 +        controls = false
 +        focus = .surface
-+    }
-+
-+    /// 打开播放页、以及每次切换之后各来一次提示：3 秒后出现，停 3 秒自己消失。
-+    /// `-tvHintSeconds N` 只是给 CI 截图把停留时间拉长，逻辑同一条。
-+    private func cue() {
-+        hintTask?.cancel()
-+        hintVisible = false
-+        let custom = UserDefaults.standard.double(forKey: "tvHintSeconds")
-+        let stay = custom > 0 ? custom : 3
-+        hintTask = Task {
-+            try? await Task.sleep(for: .seconds(3))
-+            guard !Task.isCancelled else { return }
-+            hintVisible = true
-+            try? await Task.sleep(for: .seconds(stay))
-+            guard !Task.isCancelled else { return }
-+            hintVisible = false
-+        }
 +    }
 +
 +    /// 遥控器上下：-1 上一条，+1 下一条。到末尾就去要新的一批
@@ -4236,11 +4197,6 @@ index 0000000..0d9c654
 +            try? await Task.sleep(for: .seconds(6))
 +            step(1)
 +        }
-+        // 截图取证用：切完之后把提示停在画面上，好截到「切换之后也会出现」这一帧。
-+        // 正常使用走 cue()：3 秒后出现、停 3 秒自己消失
-+        try? await Task.sleep(for: .seconds(4))
-+        hintTask?.cancel()
-+        if !controls { hintVisible = true }
 +    }
 +
 +    private func flash(_ text: String) {
