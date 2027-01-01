@@ -3856,10 +3856,10 @@ index 0000000..3faace3
 +}
 diff --git a/AweTV/TVModel.swift b/AweTV/TVModel.swift
 new file mode 100644
-index 0000000..79b1679
+index 0000000..4da8763
 --- /dev/null
 +++ b/AweTV/TVModel.swift
-@@ -0,0 +1,296 @@
+@@ -0,0 +1,290 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import Foundation
@@ -3937,29 +3937,22 @@ index 0000000..79b1679
 +            case .recommended:
 +                var all: [Post] = []
 +                var seen = Set<String>()
-+                // 主推荐流多拉几页，直到攒够横屏的：抖音以竖屏为主，横屏散在后面，多拉才凑得出来
-+                for page in 0..<6 {
++                // 没有登录，拿不到按兴趣的话题流（那条路要网页签名），所以只能多拉几页推荐，
++                // 再从每条的文案/话题标签里认出他关心的方向，和横屏一起分档排。
++                let deadline = Date().addingTimeInterval(6)
++                for page in 0..<10 {
 +                    let items = page == 0 ? try await client.recommended() : try await client.recommendedMore()
 +                    let fresh = items.filter { seen.insert($0.id).inserted }
 +                    let wide = fresh.filter { $0.aspect > 1.02 }.count
-+                    NSLog("AWEDBG page=%d got=%d wide=%d", page, fresh.count, wide)
++                    let hot = fresh.filter { self.interestHits($0) > 0 }.count
++                    NSLog("AWEDBG page=%d got=%d wide=%d hot=%d", page, fresh.count, wide, hot)
 +                    all += fresh
 +                    if fresh.isEmpty { break }
-+                    if all.filter({ $0.aspect > 1.02 }).count >= 10 { break }
++                    // 攒够「又横又对味」的就停，别让首屏等太久
++                    if all.filter({ $0.aspect > 1.02 && self.interestHits($0) > 0 }).count >= 6 { break }
++                    if Date() > deadline { break }
 +                }
-+                // 兴趣方向：影视 / 音乐 / 科技 / 美食 / 健身。话题视频接口要网页签名，tvOS 上没有 WebKit，
-+                // 所以这里只做「有就用、没有就算了」，失败原因打出来（等登录后再靠他自己的推荐流）
-+                for t in await interestTopics() {
-+                    do {
-+                        let page = try await client.posts(on: t, nil)
-+                        let fresh = page.items.filter { seen.insert($0.id).inserted }
-+                        NSLog("AWEDBG topic=%@ got=%d wide=%d", t.title, fresh.count, fresh.filter { $0.aspect > 1.02 }.count)
-+                        all += fresh
-+                    } catch {
-+                        NSLog("AWEDBG topic=%@ err=%@", t.title, TVModel.text(error))
-+                    }
-+                }
-+                let fresh = landscapeFirst(unique(all))
++                let fresh = ranked(unique(all))
 +                NSLog("AWEDBG rank total=%d wide=%d", fresh.count, fresh.filter { $0.aspect > 1.02 }.count)
 +                if !fresh.isEmpty || posts.isEmpty { posts = fresh }
 +                cursor = nil
@@ -4030,7 +4023,7 @@ index 0000000..79b1679
 +        do {
 +            switch t {
 +            case .recommended:
-+                added = append(landscapeFirst(unique(try await client.recommendedMore())))
++                added = append(ranked(unique(try await client.recommendedMore())))
 +            case .following:
 +                guard isSignedIn else { exhausted.insert(t.rawValue); return }
 +                let page = try await client.following(cursors[t.rawValue] ?? cursor)
@@ -4056,36 +4049,37 @@ index 0000000..79b1679
 +        }
 +    }
 +
-+    /// 他关注的几个方向。热榜里标题对得上的话题，各取一批视频补进推荐
++    /// 他说的兴趣方向：影视 / 音乐 / 科技 / 美食 / 健身
 +    private static let interestWords: [String] = [
-+        "影视", "电影", "剧", "综艺", "动漫",
-+        "音乐", "歌", "演唱会", "舞台", "乐器",
-+        "科技", "数码", "手机", "电脑", "AI", "评测",
-+        "美食", "吃", "菜", "做饭", "探店", "烘焙",
-+        "健身", "运动", "减肥", "瑜伽", "跑步", "增肌",
++        "影视", "电影", "电视剧", "剧集", "综艺", "动漫", "纪录片", "剧情", "大片", "预告",
++        "音乐", "歌曲", "歌", "演唱会", "舞台", "乐器", "翻唱", "吉他", "钢琴", "乐队", "专辑",
++        "科技", "数码", "手机", "电脑", "笔记本", "人工智能", "大模型", "评测", "开箱", "芯片", "相机",
++        "美食", "美食探店", "吃", "菜", "做饭", "厨", "探店", "烘焙", "小吃", "火锅", "烧烤",
++        "健身", "运动", "减肥", "瑜伽", "跑步", "增肌", "力量训练", "撸铁", "拉伸",
 +    ]
 +
-+    private func interestTopics() async -> [HotTopic] {
-+        var out: [HotTopic] = []
-+        var titles = Set<String>()
-+        for board in [HotBoard.hot, .fun, .seeding] {
-+            let topics = await client.hotTopics(board)
-+            for t in topics where Self.interestWords.contains(where: { t.title.localizedCaseInsensitiveContains($0) }) {
-+                if titles.insert(t.title).inserted { out.append(t) }
-+            }
-+            if out.count >= 5 { break }
-+        }
-+        NSLog("AWEDBG topics picked=%@", out.map(\.title).joined(separator: " | "))
-+        return Array(out.prefix(5))
++    /// 这条命中了几个他关心的方向（影视/音乐/科技/美食/健身），看文案和话题标签
++    private func interestHits(_ post: Post) -> Int {
++        let text = post.caption
++        return Self.interestWords.reduce(0) { $0 + (text.localizedCaseInsensitiveContains($1) ? 1 : 0) }
 +    }
 +
-+    /// 横屏优先：真的横过来的视频排前面，竖屏的排后面。已经在屏幕上的顺序不动，
-+    /// 所以只在「整批换新」和「新来的一批」里排，不重排已经显示的卡片。
-+    private func landscapeFirst(_ more: [Post]) -> [Post] {
-+        let wide = more.filter { $0.aspect > 1.02 }
-+        let tall = more.filter { $0.aspect <= 1.02 }
-+        NSLog("AWEDBG rank batch=%d wide=%d tall=%d", more.count, wide.count, tall.count)
-+        return wide + tall
++    /// 分档：① 又横又对味 ② 横屏 ③ 对味 ④ 其它。档内保持原顺序，已经显示的卡片不重排。
++    private func ranked(_ more: [Post]) -> [Post] {
++        var buckets: [[Post]] = [[], [], [], []]
++        for p in more {
++            let wide = p.aspect > 1.02
++            let hot = interestHits(p) > 0
++            switch (hot, wide) {
++            case (true, true): buckets[0].append(p)
++            case (false, true): buckets[1].append(p)
++            case (true, false): buckets[2].append(p)
++            default: buckets[3].append(p)
++            }
++        }
++        NSLog("AWEDBG rank batch=%d hotWide=%d wide=%d hot=%d rest=%d",
++              more.count, buckets[0].count, buckets[1].count, buckets[2].count, buckets[3].count)
++        return buckets.flatMap { $0 }
 +    }
 +
 +    /// 同一批里可能重复（同城两次请求会撞），重复的 id 会让网格错位，先去重
