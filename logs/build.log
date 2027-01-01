@@ -351,7 +351,7 @@ open func unlock()}
         let script = "(function (raw) {" + DouyinBridge.requestJS + "\n" + body + "})"
                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                      await 
-/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift:318:37: warning: capture of 's' with non-Sendable type 'PlayerPool.Slot?' in a '@Sendable' closure
+/Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift:329:37: warning: capture of 's' with non-Sendable type 'PlayerPool.Slot?' in a '@Sendable' closure
                 guard let self, let s, s.postID == self.currentID, !s.leads else { return }
                                     ^
 /Users/runner/work/awe-tvos-check/awe-tvos-check/app/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift:38:25: note: class 'Slot' does not conform to the 'Sendable' protocol
@@ -388,10 +388,10 @@ warning: ~/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.n
 note: while processing ~/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.noindex/DeveloperToolsSupport-4NAPF6MBBPBB823NIP0Z64VN6.pcm
 warning: ~/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.noindex/CoreFoundation-AARG9VGDRRCPU3PRKSSVHJEE2.pcm: No such file or directory
 note: while processing ~/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.noindex/CoreFoundation-AARG9VGDRRCPU3PRKSSVHJEE2.pcm
-warning: ~/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.noindex/SwiftShims-7PA458D1ZANSLKARQKCDQHYR7.pcm: No such file or directory
-note: while processing ~/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.noindex/SwiftShims-7PA458D1ZANSLKARQKCDQHYR7.pcm
 warning: ~/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.noindex/QuartzCore-AB38ZPBJQEOFBIBO8ISE87UC0.pcm: No such file or directory
 note: while processing ~/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.noindex/QuartzCore-AB38ZPBJQEOFBIBO8ISE87UC0.pcm
+warning: ~/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.noindex/SwiftShims-7PA458D1ZANSLKARQKCDQHYR7.pcm: No such file or directory
+note: while processing ~/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.noindex/SwiftShims-7PA458D1ZANSLKARQKCDQHYR7.pcm
 warning: ~/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.noindex/Dispatch-37WR5AZ4WCDYY10CI66S9BM6S.pcm: No such file or directory
 note: while processing ~/work/awe-tvos-check/awe-tvos-check/app/build/derived-tv/ModuleCache.noindex/Dispatch-37WR5AZ4WCDYY10CI66S9BM6S.pcm
 build/AweTV.ipa
