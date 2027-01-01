@@ -1,1 +1,6 @@
-com.huami.awetv: 9630
+An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.huami.awetv.
+The request was denied by service delegate (PBProcessManager) for reason: NotFound ("Application "com.huami.awetv" is unknown to FrontBoard").
+Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+	The request to open "com.huami.awetv" failed.
+	The request was denied by service delegate (PBProcessManager) for reason: NotFound ("Application "com.huami.awetv" is unknown to FrontBoard").
