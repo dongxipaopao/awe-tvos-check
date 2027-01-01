@@ -3422,10 +3422,10 @@ index 0000000..cc30a3c
 +}
 diff --git a/AweTV/TVLive.swift b/AweTV/TVLive.swift
 new file mode 100644
-index 0000000..055e7b0
+index 0000000..93ad54f
 --- /dev/null
 +++ b/AweTV/TVLive.swift
-@@ -0,0 +1,158 @@
+@@ -0,0 +1,174 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AVFoundation
 +import AweCore
@@ -3479,6 +3479,17 @@ index 0000000..055e7b0
 +    let onClose: () -> Void
 +
 +    @State private var resolved: LiveRoom?
++
++    /// 抖音的直播 HLS 不带 Referer/UA 会被挡成黑屏，AVPlayer 默认什么都不带
++    private func makeItem(_ url: URL) -> AVPlayerItem {
++        let asset = AVURLAsset(url: url, options: [
++            "AVURLAssetHTTPHeaderFieldsKey": [
++                "Referer": "https://live.douyin.com/",
++                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
++            ],
++        ])
++        return AVPlayerItem(asset: asset)
++    }
 +    @State private var errorText: String?
 +    @State private var player = AVPlayer()
 +
@@ -3534,23 +3545,28 @@ index 0000000..055e7b0
 +                    : "这场直播只有 FLV 线路，Apple TV 自带播放器打不开（没有 FLV 解码器）。"
 +                return
 +            }
-+            player.replaceCurrentItem(with: AVPlayerItem(url: url))
++            NSLog("AWEDBG live url=%@ scheme=%@", url.absoluteString, url.scheme ?? "-")
++            player.replaceCurrentItem(with: makeItem(url))
 +            player.play()
 +            // 起不来要说话：黑着屏不给原因，和「播不了」分不出来
-+            for _ in 0..<10 {
++            for i in 0..<14 {
 +                try? await Task.sleep(for: .seconds(1))
 +                if Task.isCancelled { return }
-+                if let item = player.currentItem, item.status == .failed {
-+                    errorText = "这条直播线路打不开：" + (item.error?.localizedDescription ?? "播放失败")
-+                    player.replaceCurrentItem(with: nil)
-+                    return
++                if let item = player.currentItem {
++                    NSLog("AWEDBG live tick=%d status=%d size=%dx%d tcs=%d err=%@",
++                          i, item.status.rawValue, Int(item.presentationSize.width), Int(item.presentationSize.height),
++                          player.timeControlStatus.rawValue, item.error?.localizedDescription ?? "-")
++                    if item.status == .failed {
++                        errorText = "这条直播线路打不开：" + (item.error?.localizedDescription ?? "播放失败")
++                        player.replaceCurrentItem(with: nil)
++                        return
++                    }
++                    // 真的出画面了才算播上：只看 timeControlStatus 会被「在播但没画面」骗过去
++                    if item.status == .readyToPlay, item.presentationSize.width > 0 { return }
 +                }
-+                if player.timeControlStatus == .playing { return }
 +            }
-+            if player.timeControlStatus != .playing {
-+                errorText = "这条直播线路一直没有画面（可能已经结束）。"
-+                player.replaceCurrentItem(with: nil)
-+            }
++            errorText = "这条直播线路一直没出画面（可能已经结束）。"
++            player.replaceCurrentItem(with: nil)
 +        }
 +        .onDisappear { player.pause(); player.replaceCurrentItem(with: nil) }
 +        .onExitCommand { onClose() }
