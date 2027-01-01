@@ -3953,10 +3953,10 @@ index 0000000..900d85d
 +}
 diff --git a/AweTV/TVPlayerScreen.swift b/AweTV/TVPlayerScreen.swift
 new file mode 100644
-index 0000000..9a1fc89
+index 0000000..1342bc1
 --- /dev/null
 +++ b/AweTV/TVPlayerScreen.swift
-@@ -0,0 +1,396 @@
+@@ -0,0 +1,425 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -3978,6 +3978,8 @@ index 0000000..9a1fc89
 +    @State private var followed = Set<String>()
 +    @State private var pendingMore = false
 +    @State private var prefetching = false
++    /// 连着跳过没有片源的条目的次数，防止一路跳下去
++    @State private var skips = 0
 +    /// 只有出错时才出现的提示（点赞/收藏/关注失败的原因），切换视频不再弹任何文字
 +    @State private var toast = ""
 +    @FocusState private var focus: Field?
@@ -4005,6 +4007,12 @@ index 0000000..9a1fc89
 +
 +            TVVideoSurfaceView(surface: surface, pool: pool, id: post.id)
 +                .ignoresSafeArea()
++
++            // 兜底：这一条真的没有片源时，给它的封面，而不是一块黑
++            if !post.isPlayable {
++                TVRemoteImage(url: post.poster ?? post.cover)
++                    .ignoresSafeArea()
++            }
 +
 +            // 整屏一层「按确认键」的按钮：真机上 .focusable() + onTapGesture 只出焦点、不响应确认键，
 +            // 所以用真正的 Button，再把系统焦点特效关掉，画面保持干净
@@ -4065,6 +4073,13 @@ index 0000000..9a1fc89
 +            swipe(direction)
 +        }
 +        .task(id: post.id) {
++            // 这一条没有片源（feed 里偶尔有）：直接跳到下一条，不让他滑到一块纯黑
++            if !post.isPlayable, skips < 8 {
++                skips += 1
++                NSLog("AWEDBG skip id=%@ index=%d count=%d", post.id, index, items.count)
++                step(1)
++                return
++            }
 +            pool.focus(post)
 +            // 绑定画面要放在 focus 之后：先 focus 才会给这条分配播放器，
 +            // 顺序反过来就会绑到一个还不存在的槽，画面永远是黑的（真机有声无画的根因）
@@ -4077,14 +4092,28 @@ index 0000000..9a1fc89
 +                  index, items.count, post.id, post.isGallery ? 1 : 0, post.qualities.count, pool.currentID ?? "-")
 +        }
 +        .task { await autoStep() }
++        // 兜底：8 秒还没画面就把这条的播放器重建一次（真机「有声无画」就是画面一直不出来）
++        .task(id: post.id) {
++            guard post.isPlayable else { return }
++            try? await Task.sleep(for: .seconds(8))
++            if Task.isCancelled { return }
++            let before = pool.debugPlayback(post.id)
++            NSLog("AWEDBG watchdog id=%@ %@", post.id, before)
++            if before.contains("noslot") || before.contains("noitem")
++                || before.contains("size=0x0") || before.contains("status=2") {
++                pool.retryPlayback(post)
++                try? await Task.sleep(for: .seconds(6))
++                NSLog("AWEDBG after-retry id=%@ %@", post.id, pool.debugPlayback(post.id))
++            }
++        }
 +        // 截图取证用：自动连切时每 2 秒把「现在该显示哪条 / 播放器绑的是哪条」打出来
 +        .task {
 +            guard UserDefaults.standard.integer(forKey: "tvPlayerSteps") > 0 else { return }
 +            for i in 0..<16 {
 +                try? await Task.sleep(for: .seconds(2))
-+                NSLog("AWEDBG tick=%d index=%d count=%d id=%@ gallery=%d current=%@ waiting=%d",
-+                      i, index, items.count, post.id, post.isGallery ? 1 : 0,
-+                      pool.currentID ?? "-", pool.clock.isWaiting ? 1 : 0)
++                NSLog("AWEDBG tick=%d index=%d count=%d id=%@ gallery=%d playable=%d current=%@ waiting=%d %@",
++                      i, index, items.count, post.id, post.isGallery ? 1 : 0, post.isPlayable ? 1 : 0,
++                      pool.currentID ?? "-", pool.clock.isWaiting ? 1 : 0, pool.debugPlayback(post.id))
 +            }
 +        }
 +        .task {
@@ -5910,10 +5939,24 @@ index eb0bc07..d8a224a 100644
  
      /// minInterval：离上次同步不到这么多秒就不请求
 diff --git a/Packages/AweCore/Sources/AweCore/Public/Models.swift b/Packages/AweCore/Sources/AweCore/Public/Models.swift
-index 8dd2456..3011f36 100644
+index 8dd2456..b356843 100644
 --- a/Packages/AweCore/Sources/AweCore/Public/Models.swift
 +++ b/Packages/AweCore/Sources/AweCore/Public/Models.swift
-@@ -164,6 +164,8 @@ public struct LiveRoom: Identifiable, Hashable, Sendable {
+@@ -69,6 +69,13 @@ public struct Post: Identifiable, Hashable, Sendable {
+     public var duration: Double { raw.duration }
+     public var images: [URL] { raw.images.compactMap(URL.init(string:)) }
+     public var isGallery: Bool { !raw.images.isEmpty }
++    /// 有没有能放的东西：普通视频要有 play 地址，图集要有配乐，直播另走一路。
++    /// 没有片源的条目（feed 里偶尔会有）不能进播放页，否则画面就是纯黑。
++    public var isPlayable: Bool {
++        if live != nil { return true }
++        if isGallery { return !(raw.musicURL ?? "").isEmpty }
++        return !(raw.play ?? "").isEmpty
++    }
+     /// 和 images 一一对应的实况短片，不是实况的那张是空
+     public var clips: [URL?] {
+         guard let v = raw.liveVideos, v.count == raw.images.count else { return images.map { _ in nil } }
+@@ -164,6 +171,8 @@ public struct LiveRoom: Identifiable, Hashable, Sendable {
      public let isPortrait: Bool
      /// 可播线路，好的在前。空 = 要先 `AweClient.resolve` 一次
      public let streams: [URL]
@@ -5922,7 +5965,7 @@ index 8dd2456..3011f36 100644
      public var webURL: URL { URL(string: "https://live.douyin.com/\(webRid)") ?? URL(string: "https://live.douyin.com")! }
  
      init(_ r: DYLiveRoom) {
-@@ -175,6 +177,7 @@ public struct LiveRoom: Identifiable, Hashable, Sendable {
+@@ -175,6 +184,7 @@ public struct LiveRoom: Identifiable, Hashable, Sendable {
          viewers = r.viewers
          isPortrait = r.portrait
          streams = r.liveStreams
@@ -5930,6 +5973,41 @@ index 8dd2456..3011f36 100644
      }
  
      init(_ l: DYAweme.FeedLive) {
+diff --git a/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift b/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift
+index bc616be..5f5b9a4 100644
+--- a/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift
++++ b/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift
+@@ -202,9 +202,29 @@ public final class PlayerPool {
+         DYStreamStore.shared.setKept(nil, owner: ObjectIdentifier(self))
+     }
+ 
++    /// 画面一直不出来时重建一次：把这条的播放器扔掉重新装片源、重新绑画面。
++    /// 真机上「有声无画」就是画面永远不出来的那种，用户不用退出应用重进。
++    public func retryPlayback(_ post: Post) {
++        guard post.id == currentID else { return }
++        let surface = slot(post.id)?.surface
++        if let s = slot(post.id) { release(s) }
++        posts[post.id] = post
++        load(post)
++        if let s = slot(post.id), let surface { s.surface = surface; surface.show(s.player) }
++        enter(post)
++    }
++
++    /// 取证用：这条到底有没有分到播放器、播放器里的片源什么状态
++    public func debugPlayback(_ id: String) -> String {
++        guard let s = slot(id) else { return "noslot" }
++        guard let item = s.player.currentItem else { return "noitem" }
++        return "status=\(item.status.rawValue) err=\(item.error?.localizedDescription ?? "-") size=\(Int(item.presentationSize.width))x\(Int(item.presentationSize.height)) tcs=\(s.player.timeControlStatus.rawValue)"
++    }
++
+     public func attach(_ surface: PlayerSurface, to id: String) {
+         if posts[id]?.live != nil { if id == currentID { surface.show(live: live.layer) }; return }
+-        guard let s = slot(id) else { surface.show(nil); return }
++        // 这条还没分到播放器（片源还没解析出来 / 没有片源）：留着上一帧，别清成黑屏
++        guard let s = slot(id) else { return }
+         // 画面只能归一边：这块以前给过别条的，或者这条以前在别处的，都先放手
+         for o in slots where o !== s && o.surface === surface { o.surface = nil }
+         if let old = s.surface, old !== surface { old.show(nil) }
 diff --git a/Packages/AweCore/Sources/AweCore/Public/TVLoginSession.swift b/Packages/AweCore/Sources/AweCore/Public/TVLoginSession.swift
 new file mode 100644
 index 0000000..ead194c
