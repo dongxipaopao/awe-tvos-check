@@ -3708,10 +3708,10 @@ index 0000000..3faace3
 +}
 diff --git a/AweTV/TVModel.swift b/AweTV/TVModel.swift
 new file mode 100644
-index 0000000..79ab124
+index 0000000..48097a6
 --- /dev/null
 +++ b/AweTV/TVModel.swift
-@@ -0,0 +1,230 @@
+@@ -0,0 +1,233 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import Foundation
@@ -3781,7 +3781,9 @@ index 0000000..79ab124
 +        if loading { return }
 +        loading = true
 +        defer { loading = false }
-+        phase = .loading
++        // 手上已经有内容时（比如按 tab 刷新），旧列表继续留在屏幕上，等新的回来再换
++        let hadContent = !postsByTab[t.rawValue, default: []].isEmpty || (t == .live && !rooms.isEmpty)
++        if !hadContent { phase = .loading }
 +        do {
 +            switch t {
 +            case .recommended:
@@ -3809,8 +3811,9 @@ index 0000000..79ab124
 +            phase = .ready
 +            if posts.isEmpty, t != .live { retrySoon(t) }
 +        } catch {
-+            phase = .failed(Self.text(error))
-+            retrySoon(t)
++            // 刷新失败：有旧内容就留着，别把他正在看的东西换成错误页
++            phase = hadContent ? .ready : .failed(Self.text(error))
++            if !hadContent { retrySoon(t) }
 +        }
 +    }
 +
@@ -4332,10 +4335,10 @@ index 0000000..0fc7699
 +}
 diff --git a/AweTV/TVRootView.swift b/AweTV/TVRootView.swift
 new file mode 100644
-index 0000000..2f73b8c
+index 0000000..4083418
 --- /dev/null
 +++ b/AweTV/TVRootView.swift
-@@ -0,0 +1,415 @@
+@@ -0,0 +1,417 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -4450,6 +4453,8 @@ index 0000000..2f73b8c
 +                            showCities = true
 +                        } else {
 +                            model.tab = tab
++                            // 按一下（哪怕已经是当前这个）就刷新一次；旧列表留着，新的回来才换
++                            Task { await model.load(tab, force: true) }
 +                        }
 +                    } label: {
 +                        Text(tab.rawValue)
