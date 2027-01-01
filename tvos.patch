@@ -3894,10 +3894,10 @@ index 0000000..affb442
 +}
 diff --git a/AweTV/TVPlayerScreen.swift b/AweTV/TVPlayerScreen.swift
 new file mode 100644
-index 0000000..b6d9791
+index 0000000..da09e03
 --- /dev/null
 +++ b/AweTV/TVPlayerScreen.swift
-@@ -0,0 +1,337 @@
+@@ -0,0 +1,379 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -3917,8 +3917,10 @@ index 0000000..b6d9791
 +    @State private var liked = Set<String>()
 +    @State private var collected = Set<String>()
 +    @State private var followed = Set<String>()
-+    @State private var hint = ""
 +    @State private var pendingMore = false
++    @State private var prefetching = false
++    /// 只有出错时才出现的提示（点赞/收藏/关注失败的原因），切换视频不再弹任何文字
++    @State private var toast = ""
 +    @FocusState private var focus: Field?
 +    @Namespace private var playerScope
 +
@@ -3975,8 +3977,8 @@ index 0000000..b6d9791
 +                    .transition(.opacity)
 +            }
 +
-+            if !hint.isEmpty {
-+                Text(hint)
++            if !toast.isEmpty {
++                Text(toast)
 +                    .font(.system(size: 22, weight: .medium))
 +                    .padding(.horizontal, 22)
 +                    .padding(.vertical, 12)
@@ -4009,6 +4011,7 @@ index 0000000..b6d9791
 +            let near = items[max(0, index - 1)...min(items.count - 1, index + 1)]
 +            pool.prepare(near: Array(near))
 +            AweClient.shared.reportWatching(post, previousSeen: false)
++            prefetch()
 +        }
 +        .task { await autoStep() }
 +        .task {
@@ -4167,25 +4170,59 @@ index 0000000..b6d9791
 +    }
 +
 +    private func step(_ delta: Int) {
-+        let next = index + delta
-+        if items.indices.contains(next) {
-+            index = next
-+            focus = .surface   // 换完一条把焦点还回画面，不然第二次按上下就跑去按钮上了
-+            flash(delta > 0 ? "下一条 \(next + 1)/\(items.count)" : "上一条 \(next + 1)/\(items.count)")
++        if delta < 0 {
++            if index > 0 {
++                index -= 1
++                focus = .surface
++                prefetch()
++            }
 +            return
 +        }
-+        guard delta > 0, !pendingMore else { return }
++        // 下一条：手上有就直接走，没有就去把后面拉回来（拉不到就一直等它拉到，不空按）
++        if index + 1 < items.count {
++            index += 1
++            focus = .surface
++            prefetch()
++            return
++        }
++        advance()
++    }
++
++    /// 到已加载的末尾了：等正在进行的加载；拉回来的是空页或全是重复的，就重试几次。
++    /// 拉到就直接切过去，所以连按也不会卡住。
++    private func advance() {
++        guard !pendingMore else { return }
 +        pendingMore = true
 +        Task {
 +            defer { pendingMore = false }
++            for attempt in 0..<4 {
++                let known = Set(items.map(\.id))
++                let more = await onLoadMore()
++                let fresh = more.filter { !known.contains($0.id) }
++                if !fresh.isEmpty {
++                    items += fresh
++                    index = min(index + 1, items.count - 1)
++                    focus = .surface
++                    prefetch()
++                    return
++                }
++                if Task.isCancelled { return }
++                try? await Task.sleep(for: .milliseconds(300 + attempt * 500))
++            }
++            // 真的拉不到新的（比如关注流已经到底）：停在这一条，不弹任何提示
++        }
++    }
++
++    /// 提前把后面的拉回来：离末尾还剩 3 条就开始补，滑的时候就不会等
++    private func prefetch() {
++        guard !prefetching, index >= items.count - 3 else { return }
++        prefetching = true
++        Task {
++            defer { prefetching = false }
 +            let known = Set(items.map(\.id))
 +            let more = await onLoadMore()
 +            let fresh = more.filter { !known.contains($0.id) }
-+            guard !fresh.isEmpty else { flash("没有更多了"); return }
-+            items += fresh
-+            index = min(index + 1, items.count - 1)
-+            focus = .surface
-+            flash("下一条 \(index + 1)/\(items.count)")
++            if !fresh.isEmpty { items += fresh }
 +        }
 +    }
 +
@@ -4193,6 +4230,11 @@ index 0000000..b6d9791
 +    private func autoStep() async {
 +        let n = UserDefaults.standard.integer(forKey: "tvPlayerSteps")
 +        guard n > 0 else { return }
++        // 先站到已加载的最后一条，再往下切：这样连切就是「跨页自动加载」，能证明滑不到头
++        if items.count > 1 {
++            index = items.count - 1
++            try? await Task.sleep(for: .seconds(2))
++        }
 +        for _ in 0..<n {
 +            try? await Task.sleep(for: .seconds(6))
 +            step(1)
@@ -4200,10 +4242,10 @@ index 0000000..b6d9791
 +    }
 +
 +    private func flash(_ text: String) {
-+        hint = text
++        toast = text
 +        Task {
-+            try? await Task.sleep(for: .seconds(1.6))
-+            if hint == text { hint = "" }
++            try? await Task.sleep(for: .seconds(2.4))
++            if toast == text { toast = "" }
 +        }
 +    }
 +
