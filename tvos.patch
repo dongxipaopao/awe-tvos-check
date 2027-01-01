@@ -4121,10 +4121,10 @@ index 0000000..bfedcf3
 +}
 diff --git a/AweTV/TVPlayerScreen.swift b/AweTV/TVPlayerScreen.swift
 new file mode 100644
-index 0000000..742a6b2
+index 0000000..54ec335
 --- /dev/null
 +++ b/AweTV/TVPlayerScreen.swift
-@@ -0,0 +1,436 @@
+@@ -0,0 +1,453 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -4260,6 +4260,23 @@ index 0000000..742a6b2
 +                  index, items.count, post.id, post.isGallery ? 1 : 0, post.qualities.count, pool.currentID ?? "-")
 +        }
 +        .task { await autoStep() }
++        // 播完自动下一条，不循环重播同一条（和抖音一样）
++        .task {
++            pool.onReachEnd = {
++                NSLog("AWEDBG reach-end id=%@ index=%d count=%d", post.id, index, items.count)
++                step(1)
++                return true
++            }
++        }
++        // 截图取证用：-tvSeekEnd 1 时跳到离结尾 1.5 秒，让「播完自动下一条」在 CI 里跑得出来
++        .task {
++            guard UserDefaults.standard.bool(forKey: "tvSeekEnd") else { return }
++            try? await Task.sleep(for: .seconds(7))
++            if Task.isCancelled { return }
++            let d = post.duration
++            NSLog("AWEDBG seekend id=%@ dur=%.1f", post.id, d)
++            if d > 3 { pool.scrub(to: d - 1.5, final: true) }
++        }
 +        // 兜底：8 秒还没画面就把这条的播放器重建一次（真机「有声无画」就是画面一直不出来）
 +        .task(id: post.id) {
 +            guard post.isPlayable else { return }
