@@ -3953,10 +3953,10 @@ index 0000000..900d85d
 +}
 diff --git a/AweTV/TVPlayerScreen.swift b/AweTV/TVPlayerScreen.swift
 new file mode 100644
-index 0000000..0fc7699
+index 0000000..9a1fc89
 --- /dev/null
 +++ b/AweTV/TVPlayerScreen.swift
-@@ -0,0 +1,382 @@
+@@ -0,0 +1,396 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -4073,8 +4073,20 @@ index 0000000..0fc7699
 +            pool.prepare(near: Array(near))
 +            AweClient.shared.reportWatching(post, previousSeen: false)
 +            prefetch()
++            NSLog("AWEDBG bind index=%d count=%d id=%@ gallery=%d qualities=%d current=%@",
++                  index, items.count, post.id, post.isGallery ? 1 : 0, post.qualities.count, pool.currentID ?? "-")
 +        }
 +        .task { await autoStep() }
++        // 截图取证用：自动连切时每 2 秒把「现在该显示哪条 / 播放器绑的是哪条」打出来
++        .task {
++            guard UserDefaults.standard.integer(forKey: "tvPlayerSteps") > 0 else { return }
++            for i in 0..<16 {
++                try? await Task.sleep(for: .seconds(2))
++                NSLog("AWEDBG tick=%d index=%d count=%d id=%@ gallery=%d current=%@ waiting=%d",
++                      i, index, items.count, post.id, post.isGallery ? 1 : 0,
++                      pool.currentID ?? "-", pool.clock.isWaiting ? 1 : 0)
++            }
++        }
 +        .task {
 +            // 打开播放页时焦点常常落空（defaultFocus 在模拟器上不稳），先把焦点按到画面上，
 +            // 否则第一次按上下只会挪焦点，不会换视频
@@ -4232,6 +4244,7 @@ index 0000000..0fc7699
 +    }
 +
 +    private func step(_ delta: Int) {
++        NSLog("AWEDBG step delta=%d index=%d count=%d current=%@", delta, index, items.count, pool.currentID ?? "-")
 +        if delta < 0 {
 +            if index > 0 {
 +                index -= 1
@@ -4264,6 +4277,7 @@ index 0000000..0fc7699
 +                if !fresh.isEmpty {
 +                    items += fresh
 +                    index = min(index + 1, items.count - 1)
++                    NSLog("AWEDBG advance got=%d index=%d count=%d", fresh.count, index, items.count)
 +                    focus = .surface
 +                    prefetch()
 +                    return
@@ -4341,10 +4355,10 @@ index 0000000..0fc7699
 +}
 diff --git a/AweTV/TVRootView.swift b/AweTV/TVRootView.swift
 new file mode 100644
-index 0000000..4083418
+index 0000000..83224ea
 --- /dev/null
 +++ b/AweTV/TVRootView.swift
-@@ -0,0 +1,417 @@
+@@ -0,0 +1,421 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -4426,6 +4440,10 @@ index 0000000..4083418
 +                    model.tab = .recommended
 +                    await model.load(.recommended)
 +                }
++            }
++            // 自动截图取证用：-tvOpenLive 1 直接进第一间直播，证明直播真的有画面
++            if UserDefaults.standard.bool(forKey: "tvOpenLive"), liveRoom == nil, let first = model.rooms.first {
++                liveRoom = first
 +            }
 +            if UserDefaults.standard.bool(forKey: "tvOpenPlayer"), !model.posts.isEmpty, playingIndex == nil {
 +                playing = model.posts
