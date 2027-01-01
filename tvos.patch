@@ -3422,10 +3422,10 @@ index 0000000..cc30a3c
 +}
 diff --git a/AweTV/TVLive.swift b/AweTV/TVLive.swift
 new file mode 100644
-index 0000000..15017b1
+index 0000000..055e7b0
 --- /dev/null
 +++ b/AweTV/TVLive.swift
-@@ -0,0 +1,157 @@
+@@ -0,0 +1,158 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AVFoundation
 +import AweCore
@@ -3466,6 +3466,7 @@ index 0000000..15017b1
 +            }
 +            .padding(48)
 +            .frame(maxWidth: 1600, maxHeight: 880)
++            .onExitCommand { onClose() }
 +            .background(RoundedRectangle(cornerRadius: 30, style: .continuous).fill(TVPalette.ink.opacity(0.97)))
 +            .overlay(RoundedRectangle(cornerRadius: 30, style: .continuous).strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
 +        }
@@ -3585,10 +3586,10 @@ index 0000000..15017b1
 +}
 diff --git a/AweTV/TVLoginView.swift b/AweTV/TVLoginView.swift
 new file mode 100644
-index 0000000..af6c12b
+index 0000000..3faace3
 --- /dev/null
 +++ b/AweTV/TVLoginView.swift
-@@ -0,0 +1,114 @@
+@@ -0,0 +1,116 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -3665,6 +3666,8 @@ index 0000000..af6c12b
 +        .onChange(of: login.isSignedIn) { _, signedIn in
 +            if signedIn { onClose() }
 +        }
++        // 返回键：先关弹窗（退到主界面），不要退出应用
++        .onExitCommand { onClose() }
 +    }
 +
 +    private var qrBox: some View {
@@ -4302,10 +4305,10 @@ index 0000000..0fc7699
 +}
 diff --git a/AweTV/TVRootView.swift b/AweTV/TVRootView.swift
 new file mode 100644
-index 0000000..21ae160
+index 0000000..efe6906
 --- /dev/null
 +++ b/AweTV/TVRootView.swift
-@@ -0,0 +1,380 @@
+@@ -0,0 +1,398 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -4316,6 +4319,7 @@ index 0000000..21ae160
 +    @State private var playing: [Post] = []
 +    @State private var playingIndex: Int?
 +    @State private var showLogin = false
++    @State private var showSearch = false
 +    @State private var showCities = false
 +    @State private var liveRoom: LiveRoom?
 +    @FocusState private var focusedTab: TVModel.Tab?
@@ -4337,7 +4341,7 @@ index 0000000..21ae160
 +            .ignoresSafeArea(.container, edges: .vertical)
 +            // 有弹窗（登录 / 选城市 / 直播 / 播放页）时，底下这层不再接遥控器：
 +            // 否则方向键会跑到后面看不见的海报墙上，弹窗里的光标就不动
-+            .disabled(showLogin || showCities || liveRoom != nil || playingIndex != nil)
++            .disabled(showLogin || showCities || showSearch || liveRoom != nil || playingIndex != nil)
 +
 +            if let index = playingIndex {
 +                TVPlayerScreen(posts: playing, start: index,
@@ -4348,6 +4352,14 @@ index 0000000..21ae160
 +
 +            if showLogin {
 +                TVLoginView { showLogin = false }
++            }
++
++            if showSearch {
++                TVSearchScreen(onClose: { showSearch = false }) { posts, index in
++                    showSearch = false
++                    playing = posts
++                    playingIndex = index
++                }
 +            }
 +
 +            if showCities {
@@ -4368,6 +4380,7 @@ index 0000000..21ae160
 +        .task {
 +            await model.load()
 +            // 自动截图取证用：-tvOpenPlayer 1 时直接打开第一条的播放页
++            if UserDefaults.standard.bool(forKey: "tvSearch") { showSearch = true }
 +            if UserDefaults.standard.bool(forKey: "tvOpenPlayer"), !model.posts.isEmpty, playingIndex == nil {
 +                playing = model.posts
 +                playingIndex = 0
@@ -4423,6 +4436,14 @@ index 0000000..21ae160
 +                }
 +                .buttonStyle(TVPillStyle())
 +            }
++
++            Button {
++                showSearch = true
++            } label: {
++                Label("搜索", systemImage: "magnifyingglass")
++                    .font(.system(size: 22, weight: .medium))
++            }
++            .buttonStyle(TVPillStyle())
 +
 +            if model.isSignedIn {
 +                Button {
@@ -4684,6 +4705,134 @@ index 0000000..21ae160
 +        }
 +        .frame(width: Self.size.width, height: Self.size.height)
 +        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
++    }
++}
+diff --git a/AweTV/TVSearchScreen.swift b/AweTV/TVSearchScreen.swift
+new file mode 100644
+index 0000000..5ce697a
+--- /dev/null
++++ b/AweTV/TVSearchScreen.swift
+@@ -0,0 +1,122 @@
++// SPDX-License-Identifier: GPL-3.0-only
++import AweCore
++import SwiftUI
++
++/// 搜索：主界面上直接进，不用登录。电视上用系统键盘输入，结果就是海报墙。
++struct TVSearchScreen: View {
++    let onClose: () -> Void
++    let onOpen: ([Post], Int) -> Void
++
++    @State private var text = ""
++    @State private var items: [Post] = []
++    @State private var cursor: String?
++    @State private var searching = false
++    @State private var message: String?
++    @State private var loaded = false
++    @FocusState private var fieldFocused: Bool
++
++    var body: some View {
++        ZStack {
++            TVBackground()
++
++            VStack(alignment: .leading, spacing: 22) {
++                HStack(spacing: 18) {
++                    Text("搜索")
++                        .font(.system(size: 34, weight: .bold))
++
++                    TextField("搜视频", text: $text)
++                        .textFieldStyle(.plain)
++                        .font(.system(size: 26))
++                        .padding(.horizontal, 22)
++                        .padding(.vertical, 12)
++                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.white.opacity(0.12)))
++                        .frame(maxWidth: 820)
++                        .focused($fieldFocused)
++                        .onSubmit { Task { await run(nil) } }
++
++                    Button("搜索") { Task { await run(nil) } }
++                        .buttonStyle(TVPillStyle(active: true))
++
++                    Spacer(minLength: 20)
++
++                    Button("关闭") { onClose() }
++                        .buttonStyle(TVPillStyle())
++                }
++
++                if searching {
++                    ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
++                } else if let message {
++                    VStack(spacing: 18) {
++                        Text(message)
++                            .font(.system(size: 24))
++                            .foregroundStyle(TVPalette.dim)
++                            .multilineTextAlignment(.center)
++                        Button("再试一次") { Task { await run(nil) } }
++                            .buttonStyle(TVPillStyle())
++                    }
++                    .frame(maxWidth: .infinity, maxHeight: .infinity)
++                } else if !items.isEmpty {
++                    ScrollView(.vertical, showsIndicators: false) {
++                        LazyVGrid(columns: Array(repeating: GridItem(.fixed(TVPosterCard.size.width), spacing: 24), count: 5), spacing: 28) {
++                            ForEach(Array(items.enumerated()), id: \.element.id) { index, post in
++                                Button {
++                                    onOpen(items, index)
++                                } label: {
++                                    TVPosterCard(post: post)
++                                }
++                                .buttonStyle(TVCardStyle())
++                                .onAppear {
++                                    if index >= items.count - 5, cursor != nil { Task { await run(cursor) } }
++                                }
++                            }
++                        }
++                        .padding(.vertical, 6)
++
++                        if cursor != nil {
++                            ProgressView().padding(.bottom, 28)
++                        }
++                    }
++                } else {
++                    Text(loaded ? "没有搜到相关内容" : "输入关键词，按确认键搜索")
++                        .font(.system(size: 24))
++                        .foregroundStyle(TVPalette.dim)
++                        .frame(maxWidth: .infinity, maxHeight: .infinity)
++                }
++            }
++            .padding(.horizontal, 72)
++            .padding(.top, 26)
++            .padding(.bottom, 26)
++            .ignoresSafeArea(.container, edges: .vertical)
++        }
++        .focusSection()
++        .onExitCommand { onClose() }
++        .task {
++            // 进来就把光标放进输入框，按确认键直接出系统键盘
++            try? await Task.sleep(for: .milliseconds(350))
++            fieldFocused = true
++            // 截图取证：-tvSearchQuery 美食 时自己搜一次，用来证明不登录也能搜
++            if let q = UserDefaults.standard.string(forKey: "tvSearchQuery"), !q.isEmpty {
++                text = q
++                await run(nil)
++            }
++        }
++    }
++
++    private func run(_ next: String?) async {
++        let word = text.trimmingCharacters(in: .whitespacesAndNewlines)
++        guard !word.isEmpty else { message = "先输入要搜的内容"; return }
++        if searching { return }
++        searching = true
++        if next == nil { message = nil }
++        defer { searching = false }
++        do {
++            let page = try await AweClient.shared.searchPosts(word, next)
++            if next == nil { items = page.items } else { items += page.items.filter { p in !items.contains { $0.id == p.id } } }
++            cursor = page.cursor
++            loaded = true
++            if items.isEmpty { message = "没有搜到相关内容" } else { message = nil }
++        } catch {
++            message = TVModel.text(error)
++        }
 +    }
 +}
 diff --git a/AweTV/TVTheme.swift b/AweTV/TVTheme.swift
