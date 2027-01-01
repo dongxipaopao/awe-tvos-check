@@ -3708,10 +3708,10 @@ index 0000000..3faace3
 +}
 diff --git a/AweTV/TVModel.swift b/AweTV/TVModel.swift
 new file mode 100644
-index 0000000..48097a6
+index 0000000..900d85d
 --- /dev/null
 +++ b/AweTV/TVModel.swift
-@@ -0,0 +1,233 @@
+@@ -0,0 +1,239 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import Foundation
@@ -3812,8 +3812,12 @@ index 0000000..48097a6
 +            if posts.isEmpty, t != .live { retrySoon(t) }
 +        } catch {
 +            // 刷新失败：有旧内容就留着，别把他正在看的东西换成错误页
-+            phase = hadContent ? .ready : .failed(Self.text(error))
-+            if !hadContent { retrySoon(t) }
++            if hadContent {
++                phase = .ready
++            } else {
++                phase = .failed(Self.text(error))
++                retrySoon(t)
++            }
 +        }
 +    }
 +
@@ -3825,7 +3829,9 @@ index 0000000..48097a6
 +            guard let self else { return }
 +            self.retryTask = nil
 +            self.retries += 1
-+            guard self.postsByTab[t.rawValue, default: []].isEmpty || self.phase == .failed else { return }
++            var isFailed = false
++            if case .failed = self.phase { isFailed = true }
++            guard self.postsByTab[t.rawValue, default: []].isEmpty || isFailed else { return }
 +            await self.load(t, force: true)
 +        }
 +    }
@@ -4758,7 +4764,7 @@ index 0000000..4083418
 +}
 diff --git a/AweTV/TVSearchScreen.swift b/AweTV/TVSearchScreen.swift
 new file mode 100644
-index 0000000..5ce697a
+index 0000000..74c0f6b
 --- /dev/null
 +++ b/AweTV/TVSearchScreen.swift
 @@ -0,0 +1,122 @@
@@ -4876,7 +4882,7 @@ index 0000000..5ce697a
 +        do {
 +            let page = try await AweClient.shared.searchPosts(word, next)
 +            if next == nil { items = page.items } else { items += page.items.filter { p in !items.contains { $0.id == p.id } } }
-+            cursor = page.cursor
++            cursor = page.next
 +            loaded = true
 +            if items.isEmpty { message = "没有搜到相关内容" } else { message = nil }
 +        } catch {
