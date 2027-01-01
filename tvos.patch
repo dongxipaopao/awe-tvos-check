@@ -3708,10 +3708,10 @@ index 0000000..3faace3
 +}
 diff --git a/AweTV/TVModel.swift b/AweTV/TVModel.swift
 new file mode 100644
-index 0000000..affb442
+index 0000000..79ab124
 --- /dev/null
 +++ b/AweTV/TVModel.swift
-@@ -0,0 +1,203 @@
+@@ -0,0 +1,230 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import Foundation
@@ -3745,7 +3745,12 @@ index 0000000..affb442
 +        default: .recommended
 +        }
 +    }()
-+    var posts: [Post] = []
++    /// 每个 tab 自己的列表：切回来还是原来那些，不会被别的 tab 或者一次空结果顶掉
++    private var postsByTab: [String: [Post]] = [:]
++    var posts: [Post] {
++        get { postsByTab[tab.rawValue] ?? [] }
++        set { postsByTab[tab.rawValue] = newValue }
++    }
 +    var rooms: [LiveRoom] = []
 +    var phase: Phase = .idle
 +    var city: City? = City.all.first { $0.name == "深圳" } ?? City.all.first
@@ -3771,7 +3776,8 @@ index 0000000..affb442
 +
 +    func load(_ which: Tab? = nil, force: Bool = false) async {
 +        let t = which ?? tab
-+        if !force, loaded.contains(t.rawValue) { return }
++        // 已经有内容就直接用缓存；但缓存是空的就必须重新拉（切回来还是空的那种 bug）
++        if !force, loaded.contains(t.rawValue), !postsByTab[t.rawValue, default: []].isEmpty, t != .live { return }
 +        if loading { return }
 +        loading = true
 +        defer { loading = false }
@@ -3779,17 +3785,20 @@ index 0000000..affb442
 +        do {
 +            switch t {
 +            case .recommended:
-+                posts = unique(try await client.recommended())
++                let fresh = unique(try await client.recommended())
++                if !fresh.isEmpty || posts.isEmpty { posts = fresh }
 +                cursor = nil
 +            case .following:
 +                let page = try await client.following(nil)
-+                posts = unique(page.items)
++                let fresh = unique(page.items)
++                if !fresh.isEmpty || posts.isEmpty { posts = fresh }
 +                cursor = page.next
 +                cursors[t.rawValue] = page.next
 +                if page.next == nil { exhausted.insert(t.rawValue) }
 +            case .nearby:
 +                guard let city else { throw TVError.message("还没有可选的城市") }
-+                posts = unique(try await client.nearby(city))
++                let fresh = unique(try await client.nearby(city))
++                if !fresh.isEmpty || posts.isEmpty { posts = fresh }
 +                cursor = nil
 +            case .live:
 +                var seen = Set<String>()
@@ -3798,10 +3807,28 @@ index 0000000..affb442
 +            loaded.insert(t.rawValue)
 +            emptyStreak = 0
 +            phase = .ready
++            if posts.isEmpty, t != .live { retrySoon(t) }
 +        } catch {
 +            phase = .failed(Self.text(error))
++            retrySoon(t)
 +        }
 +    }
++
++    /// 空了或者失败了，隔几秒自己再拉一次（最多三次），不用退出应用重进
++    private func retrySoon(_ t: Tab) {
++        guard retryTask == nil, retries < 3 else { return }
++        retryTask = Task { [weak self] in
++            try? await Task.sleep(for: .seconds(2.5))
++            guard let self else { return }
++            self.retryTask = nil
++            self.retries += 1
++            guard self.postsByTab[t.rawValue, default: []].isEmpty || self.phase == .failed else { return }
++            await self.load(t, force: true)
++        }
++    }
++
++    @ObservationIgnored private var retryTask: Task<Void, Never>?
++    @ObservationIgnored private var retries = 0
 +
 +    /// 播放页翻到下一条到头时，再要一批新的（返回这一批里新增的）
 +    func loadMorePosts() async -> [Post] {
@@ -4305,10 +4332,10 @@ index 0000000..0fc7699
 +}
 diff --git a/AweTV/TVRootView.swift b/AweTV/TVRootView.swift
 new file mode 100644
-index 0000000..efe6906
+index 0000000..2f73b8c
 --- /dev/null
 +++ b/AweTV/TVRootView.swift
-@@ -0,0 +1,398 @@
+@@ -0,0 +1,415 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -4381,6 +4408,16 @@ index 0000000..efe6906
 +            await model.load()
 +            // 自动截图取证用：-tvOpenPlayer 1 时直接打开第一条的播放页
 +            if UserDefaults.standard.bool(forKey: "tvSearch") { showSearch = true }
++            if UserDefaults.standard.bool(forKey: "tvTabCycle") {
++                Task {
++                    try? await Task.sleep(for: .seconds(5))
++                    model.tab = .nearby
++                    await model.load(.nearby)
++                    try? await Task.sleep(for: .seconds(6))
++                    model.tab = .recommended
++                    await model.load(.recommended)
++                }
++            }
 +            if UserDefaults.standard.bool(forKey: "tvOpenPlayer"), !model.posts.isEmpty, playingIndex == nil {
 +                playing = model.posts
 +                playingIndex = 0
@@ -4632,6 +4669,13 @@ index 0000000..efe6906
 +                    Text("登录抖音")
 +                }
 +                .buttonStyle(TVPillStyle())
++            } else {
++                Button {
++                    Task { await model.load(model.tab, force: true) }
++                } label: {
++                    Text("重试")
++                }
++                .buttonStyle(TVPillStyle(active: true))
 +            }
 +        }
 +        .frame(maxWidth: .infinity, maxHeight: .infinity)
