@@ -111,8 +111,22 @@ jobs:
           xcrun simctl terminate "$DEV" com.huami.awetv >/dev/null 2>&1 || true
           sleep 2
           xcrun simctl launch "$DEV" com.huami.awetv -tvStartTab recommended -tvOpenPlayer 1 -tvPlayerSteps 2 >> launch.txt 2>&1 || true
-          sleep 30
+          # 连切过程中连拍三张：看清是哪一步变黑的
+          sleep 12
+          xcrun simctl io "$DEV" screenshot shot-player-next-1.png || true
+          sleep 10
+          xcrun simctl io "$DEV" screenshot shot-player-next-2.png || true
+          sleep 10
           xcrun simctl io "$DEV" screenshot shot-player-next.png || true
+          sleep 4
+          xcrun simctl io "$DEV" screenshot shot-player-next-3.png || true
+
+          # 直播播放页：直接进第一间，证明直播真的有画面（不只是网格）
+          xcrun simctl terminate "$DEV" com.huami.awetv >/dev/null 2>&1 || true
+          sleep 2
+          xcrun simctl launch "$DEV" com.huami.awetv -tvStartTab live -tvOpenLive 1 >> launch.txt 2>&1 || true
+          sleep 25
+          xcrun simctl io "$DEV" screenshot shot-live-player.png || true
           xcrun simctl spawn "$DEV" launchctl list 2>/dev/null | grep -i awe >> launch.txt || true
           # 切走再切回来：推荐 → 同城 → 推荐，验证推荐不会变成空的（Dong 复现的那条路）
           xcrun simctl terminate "$DEV" com.huami.awetv >/dev/null 2>&1 || true
@@ -132,7 +146,7 @@ jobs:
           xcrun simctl terminate "$DEV" com.huami.awetv >/dev/null 2>&1 || true
           sleep 3
           xcrun simctl io "$DEV" screenshot shot-homescreen.png || true
-          xcrun simctl spawn "$DEV" log show --last 4m --predicate 'process == "Awe"' > app.log 2>/dev/null || true
+          xcrun simctl spawn "$DEV" log show --last 20m --predicate 'process == "Awe"' > app.log 2>/dev/null || true
           mkdir -p crashes
           for d in ~/Library/Logs/DiagnosticReports "$HOME/Library/Developer/CoreSimulator/Devices/$DEV/data/Library/Logs/CrashReporter"; do
             [ -d "$d" ] && find "$d" -name 'Awe*' -newermt '-15 minutes' -exec cp {} crashes/ \; 2>/dev/null || true
