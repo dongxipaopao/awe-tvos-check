@@ -3422,10 +3422,10 @@ index 0000000..cc30a3c
 +}
 diff --git a/AweTV/TVLive.swift b/AweTV/TVLive.swift
 new file mode 100644
-index 0000000..ff2de85
+index 0000000..f75dcb2
 --- /dev/null
 +++ b/AweTV/TVLive.swift
-@@ -0,0 +1,182 @@
+@@ -0,0 +1,239 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AVFoundation
 +import AweCore
@@ -3473,6 +3473,72 @@ index 0000000..ff2de85
 +    }
 +}
 +
++/// 抖音的直播 HLS 不带 Referer/UA 会被挡成黑屏，AVPlayer 默认什么都不带。
++/// 直播页和取证探针共用这一份，保证两边测的是同一条路径。
++func tvLiveItem(_ url: URL) -> AVPlayerItem {
++    let asset = AVURLAsset(url: url, options: [
++        "AVURLAssetHTTPHeaderFieldsKey": [
++            "Referer": "https://live.douyin.com/",
++            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
++        ],
++    ])
++    return AVPlayerItem(asset: asset)
++}
++
++/// 取证用：-tvLiveTest <url> 直接拿一条 HLS 走直播页同一条路径（同一个 LiveSurface、同一个 item 构造），
++/// 出画面就写 ok，出不来就写原因。用来分辨「解码器解不了这个格式」还是「我们的代码有问题」。
++struct TVHLSProbe: View {
++    let url: String
++    let onClose: () -> Void
++
++    @State private var player = AVPlayer()
++    @State private var errorText: String?
++    @State private var shown = false
++
++    var body: some View {
++        ZStack {
++            Color.black.ignoresSafeArea()
++            if errorText == nil { LiveSurface(player: player).ignoresSafeArea() }
++            VStack {
++                HStack {
++                    Text(url).font(.system(size: 18)).foregroundStyle(TVPalette.dim).lineLimit(1)
++                    Spacer()
++                    Button("关闭") { onClose() }.buttonStyle(TVPillStyle())
++                }
++                .padding(40)
++                Spacer()
++                if let errorText {
++                    Text(errorText).font(.system(size: 24)).foregroundStyle(TVPalette.dim).padding(.bottom, 100)
++                } else if !shown {
++                    ProgressView().padding(.bottom, 100)
++                }
++            }
++        }
++        .task {
++            guard let u = URL(string: url) else { errorText = "URL 不对"; return }
++            NSLog("AWEDBG probe start=%@", url)
++            player.replaceCurrentItem(with: tvLiveItem(u))
++            player.play()
++            for t in 0..<10 {
++                try? await Task.sleep(for: .seconds(1))
++                if Task.isCancelled { return }
++                guard let item = player.currentItem else { break }
++                NSLog("AWEDBG probe tick=%d status=%d size=%dx%d tcs=%d err=%@",
++                      t, item.status.rawValue, Int(item.presentationSize.width), Int(item.presentationSize.height),
++                      player.timeControlStatus.rawValue, item.error?.localizedDescription ?? "-")
++                if item.status == .failed { break }
++                if item.status == .readyToPlay, item.presentationSize.width > 0 { shown = true; return }
++            }
++            if !shown {
++                errorText = "这条线路没出画面：" + (player.currentItem?.error?.localizedDescription ?? "播放器没解出画面")
++                NSLog("AWEDBG probe fail=%@", errorText ?? "-")
++            }
++        }
++        .onDisappear { player.pause(); player.replaceCurrentItem(with: nil) }
++        .onExitCommand { onClose() }
++    }
++}
++
 +/// 看直播：HLS 直接交给系统播放器；只有 FLV 的线路在 Apple TV 上先不支持，会说明原因。
 +struct TVLiveScreen: View {
 +    let room: LiveRoom
@@ -3484,16 +3550,7 @@ index 0000000..ff2de85
 +
 +    private var playing: LiveRoom { resolved ?? room }
 +
-+    /// 抖音的直播 HLS 不带 Referer/UA 会被挡成黑屏，AVPlayer 默认什么都不带
-+    private func makeItem(_ url: URL) -> AVPlayerItem {
-+        let asset = AVURLAsset(url: url, options: [
-+            "AVURLAssetHTTPHeaderFieldsKey": [
-+                "Referer": "https://live.douyin.com/",
-+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-+            ],
-+        ])
-+        return AVPlayerItem(asset: asset)
-+    }
++    private func makeItem(_ url: URL) -> AVPlayerItem { tvLiveItem(url) }
 +
 +    var body: some View {
 +        ZStack {
@@ -4408,10 +4465,10 @@ index 0000000..1342bc1
 +}
 diff --git a/AweTV/TVRootView.swift b/AweTV/TVRootView.swift
 new file mode 100644
-index 0000000..83224ea
+index 0000000..d64b880
 --- /dev/null
 +++ b/AweTV/TVRootView.swift
-@@ -0,0 +1,421 @@
+@@ -0,0 +1,428 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -4425,6 +4482,8 @@ index 0000000..83224ea
 +    @State private var showSearch = false
 +    @State private var showCities = false
 +    @State private var liveRoom: LiveRoom?
++    /// 取证用：-tvLiveTest <url> 时直接拿一条 HLS 走直播页那条路径
++    @State private var liveProbe: String?
 +    @FocusState private var focusedTab: TVModel.Tab?
 +    @Namespace private var tabScope
 +
@@ -4479,6 +4538,10 @@ index 0000000..83224ea
 +            if let room = liveRoom {
 +                TVLiveScreen(room: room) { liveRoom = nil }
 +            }
++
++            if let liveProbe {
++                TVHLSProbe(url: liveProbe) { self.liveProbe = nil }
++            }
 +        }
 +        .task {
 +            await model.load()
@@ -4494,6 +4557,7 @@ index 0000000..83224ea
 +                    await model.load(.recommended)
 +                }
 +            }
++            if let u = UserDefaults.standard.string(forKey: "tvLiveTest"), !u.isEmpty { liveProbe = u }
 +            // 自动截图取证用：-tvOpenLive 1 直接进第一间直播，证明直播真的有画面
 +            if UserDefaults.standard.bool(forKey: "tvOpenLive"), liveRoom == nil, let first = model.rooms.first {
 +                liveRoom = first
