@@ -3856,10 +3856,10 @@ index 0000000..3faace3
 +}
 diff --git a/AweTV/TVModel.swift b/AweTV/TVModel.swift
 new file mode 100644
-index 0000000..8001ec7
+index 0000000..79b1679
 --- /dev/null
 +++ b/AweTV/TVModel.swift
-@@ -0,0 +1,289 @@
+@@ -0,0 +1,296 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import Foundation
@@ -3937,20 +3937,27 @@ index 0000000..8001ec7
 +            case .recommended:
 +                var all: [Post] = []
 +                var seen = Set<String>()
-+                // 主推荐流多拉几页：抖音以竖屏为主，横屏散在后面，多拉才凑得出来
-+                for page in 0..<4 {
++                // 主推荐流多拉几页，直到攒够横屏的：抖音以竖屏为主，横屏散在后面，多拉才凑得出来
++                for page in 0..<6 {
 +                    let items = page == 0 ? try await client.recommended() : try await client.recommendedMore()
 +                    let fresh = items.filter { seen.insert($0.id).inserted }
-+                    NSLog("AWEDBG page=%d got=%d wide=%d", page, fresh.count, fresh.filter { $0.aspect > 1.02 }.count)
++                    let wide = fresh.filter { $0.aspect > 1.02 }.count
++                    NSLog("AWEDBG page=%d got=%d wide=%d", page, fresh.count, wide)
 +                    all += fresh
 +                    if fresh.isEmpty { break }
++                    if all.filter({ $0.aspect > 1.02 }).count >= 10 { break }
 +                }
-+                // 兴趣方向：影视 / 音乐 / 科技 / 美食 / 健身。用热榜里对得上的话题补内容
++                // 兴趣方向：影视 / 音乐 / 科技 / 美食 / 健身。话题视频接口要网页签名，tvOS 上没有 WebKit，
++                // 所以这里只做「有就用、没有就算了」，失败原因打出来（等登录后再靠他自己的推荐流）
 +                for t in await interestTopics() {
-+                    guard let page = try? await client.posts(on: t, nil) else { continue }
-+                    let fresh = page.items.filter { seen.insert($0.id).inserted }
-+                    NSLog("AWEDBG topic=%@ got=%d wide=%d", t.title, fresh.count, fresh.filter { $0.aspect > 1.02 }.count)
-+                    all += fresh
++                    do {
++                        let page = try await client.posts(on: t, nil)
++                        let fresh = page.items.filter { seen.insert($0.id).inserted }
++                        NSLog("AWEDBG topic=%@ got=%d wide=%d", t.title, fresh.count, fresh.filter { $0.aspect > 1.02 }.count)
++                        all += fresh
++                    } catch {
++                        NSLog("AWEDBG topic=%@ err=%@", t.title, TVModel.text(error))
++                    }
 +                }
 +                let fresh = landscapeFirst(unique(all))
 +                NSLog("AWEDBG rank total=%d wide=%d", fresh.count, fresh.filter { $0.aspect > 1.02 }.count)
@@ -4151,10 +4158,10 @@ index 0000000..8001ec7
 +}
 diff --git a/AweTV/TVPlayerScreen.swift b/AweTV/TVPlayerScreen.swift
 new file mode 100644
-index 0000000..54ec335
+index 0000000..bd7b63f
 --- /dev/null
 +++ b/AweTV/TVPlayerScreen.swift
-@@ -0,0 +1,453 @@
+@@ -0,0 +1,459 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -4298,14 +4305,20 @@ index 0000000..54ec335
 +                return true
 +            }
 +        }
-+        // 截图取证用：-tvSeekEnd 1 时跳到离结尾 1.5 秒，让「播完自动下一条」在 CI 里跑得出来
++        // 截图取证用：-tvSeekEnd 1 时跳到离结尾 3 秒，让「播完自动下一条」在 CI 里跑得出来
 +        .task {
 +            guard UserDefaults.standard.bool(forKey: "tvSeekEnd") else { return }
 +            try? await Task.sleep(for: .seconds(7))
 +            if Task.isCancelled { return }
 +            let d = post.duration
 +            NSLog("AWEDBG seekend id=%@ dur=%.1f", post.id, d)
-+            if d > 3 { pool.scrub(to: d - 1.5, final: true) }
++            if d > 5 { pool.scrub(to: d - 3, final: true) }
++            // 每 2 秒把「现在放的是哪条、放到哪」打出来，日志里 id 变了就是自动换条了
++            for i in 0..<10 {
++                try? await Task.sleep(for: .seconds(2))
++                if Task.isCancelled { return }
++                NSLog("AWEDBG auto tick=%d id=%@ index=%d t=%.1f dur=%.1f", i, post.id, index, pool.clock.time, post.duration)
++            }
 +        }
 +        // 兜底：8 秒还没画面就把这条的播放器重建一次（真机「有声无画」就是画面一直不出来）
 +        .task(id: post.id) {
