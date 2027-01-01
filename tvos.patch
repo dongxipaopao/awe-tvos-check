@@ -3422,10 +3422,10 @@ index 0000000..cc30a3c
 +}
 diff --git a/AweTV/TVLive.swift b/AweTV/TVLive.swift
 new file mode 100644
-index 0000000..f55d2eb
+index 0000000..15017b1
 --- /dev/null
 +++ b/AweTV/TVLive.swift
-@@ -0,0 +1,137 @@
+@@ -0,0 +1,157 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AVFoundation
 +import AweCore
@@ -3487,7 +3487,7 @@ index 0000000..f55d2eb
 +        ZStack {
 +            Color.black.ignoresSafeArea()
 +
-+            if let url = playing.streams.first {
++            if playing.hlsStreams.first != nil {
 +                LiveSurface(player: player).ignoresSafeArea()
 +                VStack {
 +                    HStack(alignment: .top) {
@@ -3517,19 +3517,39 @@ index 0000000..f55d2eb
 +        }
 +        .task {
 +            var live = room
-+            if live.streams.isEmpty {
-+                do { live = try await AweClient.shared.resolve(room) } catch {
-+                    errorText = TVModel.text(error)
-+                    return
++            // Apple TV 上没有 FLV 解码器，只认 HLS：房间信息里没带 HLS 就再问一次线路
++            if live.hlsStreams.isEmpty {
++                if let again = try? await AweClient.shared.resolveStreams(room) {
++                    if !again.hlsStreams.isEmpty { live = again }
 +                }
 +            }
++            if live.hlsStreams.isEmpty, live.streams.isEmpty, let again = try? await AweClient.shared.resolve(room) {
++                live = again
++            }
 +            resolved = live
-+            guard let url = live.streams.first else {
-+                errorText = "这场直播只有 FLV 线路，Apple TV 播放器暂时打不开。"
++            guard let url = live.hlsStreams.first else {
++                errorText = live.streams.isEmpty
++                    ? "这场直播已经结束了。"
++                    : "这场直播只有 FLV 线路，Apple TV 自带播放器打不开（没有 FLV 解码器）。"
 +                return
 +            }
 +            player.replaceCurrentItem(with: AVPlayerItem(url: url))
 +            player.play()
++            // 起不来要说话：黑着屏不给原因，和「播不了」分不出来
++            for _ in 0..<10 {
++                try? await Task.sleep(for: .seconds(1))
++                if Task.isCancelled { return }
++                if let item = player.currentItem, item.status == .failed {
++                    errorText = "这条直播线路打不开：" + (item.error?.localizedDescription ?? "播放失败")
++                    player.replaceCurrentItem(with: nil)
++                    return
++                }
++                if player.timeControlStatus == .playing { return }
++            }
++            if player.timeControlStatus != .playing {
++                errorText = "这条直播线路一直没有画面（可能已经结束）。"
++                player.replaceCurrentItem(with: nil)
++            }
 +        }
 +        .onDisappear { player.pause(); player.replaceCurrentItem(with: nil) }
 +        .onExitCommand { onClose() }
@@ -4993,7 +5013,7 @@ index 1f0fc2d..444fb68 100644
      targets: [
          .target(name: "AweCore", resources: [.process("Resources")], swiftSettings: [.swiftLanguageMode(.v5)]),
 diff --git a/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift b/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift
-index 99d4a91..df2f723 100644
+index 99d4a91..05cf635 100644
 --- a/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift
 +++ b/Packages/AweCore/Sources/AweCore/Bridge/DouyinBridge.swift
 @@ -9,9 +9,13 @@
@@ -5010,7 +5030,22 @@ index 99d4a91..df2f723 100644
  
  // MARK: - 数据
  
-@@ -333,7 +337,7 @@ enum DYError: LocalizedError {
+@@ -247,6 +251,14 @@ struct DYLiveRoom: Identifiable, Decodable, Equatable {
+                               uid: ownerUID?.isEmpty == false ? ownerUID : nil, follow: ownerFollow)
+     }
+ 
++    /// 系统播放器（AVPlayer）能直接播的 HLS 线路，好的在前。Apple TV 上没有 FLV 解码器，只能走这个
++    var hlsStreams: [URL] {
++        var seen = Set<URL>()
++        return (["FULL_HD1", "HD1", "SD1", "SD2"] + hls.keys.sorted())
++            .compactMap { hls[$0].flatMap(URL.init(string:)) }
++            .filter { seen.insert($0).inserted }
++    }
++
+     /// 有没有 VLC 能快速起播的 H.264 FLV（compatibleLiveFLV 只留明确标成 H.264 的）
+     var hasFLV: Bool { !(flv ?? [:]).isEmpty }
+ 
+@@ -333,7 +345,7 @@ enum DYError: LocalizedError {
  // MARK: - 签名代理（隐藏网页）
  
  @MainActor
@@ -5019,7 +5054,7 @@ index 99d4a91..df2f723 100644
      @Published private(set) var ready = false
      /// 签名完成：签名页已加载、安全 SDK 已接管 XHR+fetch、本页登录凭证已刷新（/passport/token/beat/web）。
      /// 没完成前不许发评论。
-@@ -350,6 +354,7 @@ final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
+@@ -350,6 +362,7 @@ final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
          if let sec = author.secUid, !sec.isEmpty { authorFollowStates[sec] = followed }
          if let uid = author.uid, !uid.isEmpty { authorFollowStates[uid] = followed }
      }
@@ -5027,7 +5062,7 @@ index 99d4a91..df2f723 100644
      /// 隐藏网页用到时才建：推荐流、评论这些走原生请求，不需要它。只刷视频时进程里没有 WebKit。
      private(set) var webIfLoaded: WKWebView?
      var web: WKWebView {
-@@ -686,6 +691,56 @@ final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
+@@ -686,6 +699,56 @@ final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
          }
      }
  
@@ -5084,7 +5119,7 @@ index 99d4a91..df2f723 100644
      /// 在抖音页面里发请求（页面 SDK 自动签名），JS 端把大 JSON 裁成精简结构再回传
      func call(_ body: String, args: [String: Any], attempts: Int = 3) async throws -> Data {
          let isWrite = DYNativeJS.isWrite(body)
-@@ -708,6 +763,7 @@ final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
+@@ -708,6 +771,7 @@ final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
              DYLiveModel.log("DDNATIVEJS needs-page \(tag)")
              throw DYError.bad("加载失败，请稍后重试")
          }
@@ -5092,7 +5127,7 @@ index 99d4a91..df2f723 100644
          var lastErr: Error = DYError.notReady
          for attempt in 0..<attempts {
              let revived = revivePageIfDead()
-@@ -726,6 +782,9 @@ final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
+@@ -726,6 +790,9 @@ final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
              }
          }
          throw lastErr
@@ -5102,7 +5137,7 @@ index 99d4a91..df2f723 100644
      }
  
      private var refreshIndex = 1
-@@ -1441,3 +1500,8 @@ final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
+@@ -1441,3 +1508,8 @@ final class DouyinBridge: NSObject, ObservableObject, WKNavigationDelegate {
      return JSON.stringify({ status: r.s, items, cursor: d.cursor || 0, hasMore: !!d.has_more, total: d.total || 0, msg: null });
      """#
  }
@@ -5343,6 +5378,29 @@ index a413a1d..45c02d6 100644
      }
  }
 +#endif
+diff --git a/Packages/AweCore/Sources/AweCore/Net/AppFeed.swift b/Packages/AweCore/Sources/AweCore/Net/AppFeed.swift
+index 0622944..9aab966 100644
+--- a/Packages/AweCore/Sources/AweCore/Net/AppFeed.swift
++++ b/Packages/AweCore/Sources/AweCore/Net/AppFeed.swift
+@@ -100,10 +100,17 @@ enum HomeFeed {
+ enum NearbyFeed {
+     @MainActor private static var round = 0
+ 
++    /// 用浏览器的 UA 会返回空的（和推荐一样）
++    private static let agent = "Aweme 41.6.0 rv:416000 (iPhone; iOS 26.0; zh_CN) Cronet"
++
+     static func posts(city: String) async throws -> [DYAweme] {
+         let rounds = await MainActor.run { round += 2; return (round - 1)...round }
+         return try await AppFeed.batches(rounds) { r in
+-            let (data, _) = try await AppFeed.get("/aweme/v1/nearby/feed/", round: r, ["city": city, "feed_style": "0"])
++            // 老的 /aweme/v1/nearby/feed/ 现在一律返回空 body（HTTP 200 + content-length 0），
++            // 同城走的是首页那条 feed 的 type=1（城市流），带 city 才有内容
++            let (data, _) = try await AppFeed.get("/aweme/v1/feed/", round: r,
++                                                  ["type": "1", "city": city, "version_name": "41.6.0"],
++                                                  agent: agent)
+             // 字段和网页接口一样，用同一段脚本整理。直播和广告不要
+             let body = """
+             const list = (parse(raw) || {}).aweme_list || [];
 diff --git a/Packages/AweCore/Sources/AweCore/Net/DYGuest.swift b/Packages/AweCore/Sources/AweCore/Net/DYGuest.swift
 index 5656dad..fe1037d 100644
 --- a/Packages/AweCore/Sources/AweCore/Net/DYGuest.swift
@@ -5465,7 +5523,7 @@ index 8cffa31..b48e4a7 100644
      }
  }
 diff --git a/Packages/AweCore/Sources/AweCore/Public/AweClient.swift b/Packages/AweCore/Sources/AweCore/Public/AweClient.swift
-index 2111290..0411347 100644
+index 2111290..954d661 100644
 --- a/Packages/AweCore/Sources/AweCore/Public/AweClient.swift
 +++ b/Packages/AweCore/Sources/AweCore/Public/AweClient.swift
 @@ -2,7 +2,9 @@
@@ -5572,6 +5630,20 @@ index 2111290..0411347 100644
      }
  
      /// 直播排成一条流来刷：每页是一个直播间的画面，点进去才是直播间
+@@ -355,6 +397,13 @@ public final class AweClient {
+     }
+ 
+     /// 关注列表里的房间只有封面没有播放地址，点开时再取
++    /// 不管有没有 FLV，都重新问一次线路：Apple TV 要的是 hls，房间信息里可能只带了 flv
++    public func resolveStreams(_ room: LiveRoom) async throws -> LiveRoom {
++        let r = await bridge.resolveFollowRoom(webRid: room.webRid)
++        guard let first = r.items.first else { throw AweError.failed("直播已结束") }
++        return LiveRoom(first)
++    }
++
+     public func resolve(_ room: LiveRoom) async throws -> LiveRoom {
+         guard room.streams.isEmpty else { return room }
+         let r = await bridge.resolveFollowRoom(webRid: room.webRid)
 diff --git a/Packages/AweCore/Sources/AweCore/Public/LiveChat.swift b/Packages/AweCore/Sources/AweCore/Public/LiveChat.swift
 index e5279a2..cf5a54d 100644
 --- a/Packages/AweCore/Sources/AweCore/Public/LiveChat.swift
@@ -5615,6 +5687,27 @@ index eb0bc07..d8a224a 100644
      }
  
      /// minInterval：离上次同步不到这么多秒就不请求
+diff --git a/Packages/AweCore/Sources/AweCore/Public/Models.swift b/Packages/AweCore/Sources/AweCore/Public/Models.swift
+index 8dd2456..3011f36 100644
+--- a/Packages/AweCore/Sources/AweCore/Public/Models.swift
++++ b/Packages/AweCore/Sources/AweCore/Public/Models.swift
+@@ -164,6 +164,8 @@ public struct LiveRoom: Identifiable, Hashable, Sendable {
+     public let isPortrait: Bool
+     /// 可播线路，好的在前。空 = 要先 `AweClient.resolve` 一次
+     public let streams: [URL]
++    /// HLS 线路，好的在前。系统播放器（Apple TV）只能播这个
++    public let hlsStreams: [URL]
+     public var webURL: URL { URL(string: "https://live.douyin.com/\(webRid)") ?? URL(string: "https://live.douyin.com")! }
+ 
+     init(_ r: DYLiveRoom) {
+@@ -175,6 +177,7 @@ public struct LiveRoom: Identifiable, Hashable, Sendable {
+         viewers = r.viewers
+         isPortrait = r.portrait
+         streams = r.liveStreams
++        hlsStreams = r.hlsStreams
+     }
+ 
+     init(_ l: DYAweme.FeedLive) {
 diff --git a/Packages/AweCore/Sources/AweCore/Public/TVLoginSession.swift b/Packages/AweCore/Sources/AweCore/Public/TVLoginSession.swift
 new file mode 100644
 index 0000000..ead194c
