@@ -127,6 +127,27 @@ jobs:
           xcrun simctl launch "$DEV" com.huami.awetv -tvStartTab live -tvOpenLive 1 >> launch.txt 2>&1 || true
           sleep 25
           xcrun simctl io "$DEV" screenshot shot-live-player.png || true
+
+          # 取证：同一条直播播放路径喂三条本地 HLS（H.264/TS、HEVC/TS、HEVC/fMP4），看哪条能出画面
+          FIX="$PWD/fixtures"
+          rm -rf "$FIX"; mkdir -p "$FIX/h264_ts" "$FIX/hevc_ts" "$FIX/hevc_fmp4"
+          command -v ffmpeg >/dev/null 2>&1 || brew install ffmpeg >/dev/null 2>&1 || true
+          gen() { out=$1; shift; ffmpeg -hide_banner -loglevel error -f lavfi -i "testsrc2=size=640x360:rate=25" -f lavfi -i "sine=frequency=440:sample_rate=44100" -t 6 "$@" -y "$out/index.m3u8" || true; }
+          gen "$FIX/h264_ts" -c:v libx264 -pix_fmt yuv420p -profile:v main -c:a aac -b:a 96k -f hls -hls_time 2 -hls_playlist_type vod -hls_segment_type mpegts -hls_segment_filename "$FIX/h264_ts/seg%03d.ts"
+          gen "$FIX/hevc_ts" -c:v libx265 -tag:v hvc1 -pix_fmt yuv420p -c:a aac -b:a 96k -f hls -hls_time 2 -hls_playlist_type vod -hls_segment_type mpegts -hls_segment_filename "$FIX/hevc_ts/seg%03d.ts"
+          gen "$FIX/hevc_fmp4" -c:v libx265 -tag:v hvc1 -pix_fmt yuv420p -c:a aac -b:a 96k -f hls -hls_time 2 -hls_playlist_type vod -hls_segment_type fmp4 -hls_fmp4_init_filename init.mp4 -hls_segment_filename "$FIX/hevc_fmp4/seg%03d.m4s"
+          ls -lR "$FIX" >> launch.txt 2>&1 || true
+          (cd "$FIX" && python3 -m http.server 8765 >/dev/null 2>&1 &) || true
+          sleep 3
+          curl -s -o /dev/null -w "fixtures http %{http_code}\n" http://127.0.0.1:8765/h264_ts/index.m3u8 >> launch.txt 2>&1 || true
+          for k in h264_ts hevc_ts hevc_fmp4; do
+            xcrun simctl terminate "$DEV" com.huami.awetv >/dev/null 2>&1 || true
+            sleep 2
+            xcrun simctl launch "$DEV" com.huami.awetv -tvStartTab recommended -tvLiveTest "http://127.0.0.1:8765/$k/index.m3u8" >> launch.txt 2>&1 || true
+            sleep 18
+            xcrun simctl io "$DEV" screenshot "shot-probe-$k.png" || true
+            xcrun simctl spawn "$DEV" launchctl list 2>/dev/null | grep -i awe >> launch.txt || true
+          done
           xcrun simctl spawn "$DEV" launchctl list 2>/dev/null | grep -i awe >> launch.txt || true
           # 切走再切回来：推荐 → 同城 → 推荐，验证推荐不会变成空的（Dong 复现的那条路）
           xcrun simctl terminate "$DEV" com.huami.awetv >/dev/null 2>&1 || true
