@@ -3894,10 +3894,10 @@ index 0000000..affb442
 +}
 diff --git a/AweTV/TVPlayerScreen.swift b/AweTV/TVPlayerScreen.swift
 new file mode 100644
-index 0000000..da09e03
+index 0000000..0fc7699
 --- /dev/null
 +++ b/AweTV/TVPlayerScreen.swift
-@@ -0,0 +1,379 @@
+@@ -0,0 +1,382 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -3962,7 +3962,9 @@ index 0000000..da09e03
 +            .onMoveCommand { direction in
 +                if !controls { swipe(direction) }
 +            }
-+            .disabled(showComments)
++            // 控件出来时这层整屏按钮退出焦点链：它盖住整个屏幕，方向键会被它吃掉，
++            // 表现为按钮行里滑动移不动焦点（Dong 说的「空间栏的条目滑动聚焦不了」）
++            .disabled(showComments || controls)
 +            .ignoresSafeArea()
 +
 +            if controls {
@@ -4093,6 +4095,7 @@ index 0000000..da09e03
 +                    circle(isFollowed ? "checkmark" : "person.badge.plus", nil, active: isFollowed) { Task { await follow() } }
 +                    circle("xmark") { onClose() }
 +                }
++                .focusSection()
 +                // 按钮行自己一块深色底板：压在亮画面上也不会发灰
 +                .padding(.horizontal, 10)
 +                .padding(.vertical, 10)
