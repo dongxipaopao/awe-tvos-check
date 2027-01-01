@@ -121,6 +121,15 @@ jobs:
           sleep 4
           xcrun simctl io "$DEV" screenshot shot-player-next-3.png || true
 
+          # 播完自动下一条：跳到离结尾 1.5 秒，看它会不会自己换条（不是循环同一条）
+          xcrun simctl terminate "$DEV" com.huami.awetv >/dev/null 2>&1 || true
+          sleep 2
+          xcrun simctl launch "$DEV" com.huami.awetv -tvStartTab recommended -tvOpenPlayer 1 -tvSeekEnd 1 >> launch.txt 2>&1 || true
+          sleep 12
+          xcrun simctl io "$DEV" screenshot shot-autoplay-1.png || true
+          sleep 10
+          xcrun simctl io "$DEV" screenshot shot-autoplay-2.png || true
+
           # 直播播放页：直接进第一间，证明直播真的有画面（不只是网格）
           xcrun simctl terminate "$DEV" com.huami.awetv >/dev/null 2>&1 || true
           sleep 2
