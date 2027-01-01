@@ -114,6 +114,13 @@ jobs:
           sleep 30
           xcrun simctl io "$DEV" screenshot shot-player-next.png || true
           xcrun simctl spawn "$DEV" launchctl list 2>/dev/null | grep -i awe >> launch.txt || true
+          # 搜索：不登录能不能搜（空结果或报错就说明匿名搜索被挡）
+          xcrun simctl terminate "$DEV" com.huami.awetv >/dev/null 2>&1 || true
+          sleep 2
+          xcrun simctl launch "$DEV" com.huami.awetv -tvStartTab recommended -tvSearch 1 -tvSearchQuery 美食 >> launch.txt 2>&1 || true
+          sleep 22
+          xcrun simctl io "$DEV" screenshot shot-search.png || true
+
           # 主屏：退出应用再截一张，验证 App Icon 真的显示出来
           xcrun simctl terminate "$DEV" com.huami.awetv >/dev/null 2>&1 || true
           sleep 3
