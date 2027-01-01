@@ -3272,10 +3272,10 @@ index 0000000..121dee6
 \ No newline at end of file
 diff --git a/AweTV/TVApp.swift b/AweTV/TVApp.swift
 new file mode 100644
-index 0000000..cf39f87
+index 0000000..a9beeb5
 --- /dev/null
 +++ b/AweTV/TVApp.swift
-@@ -0,0 +1,16 @@
+@@ -0,0 +1,24 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -3283,6 +3283,14 @@ index 0000000..cf39f87
 +@main
 +struct AweTVApp: App {
 +    @State private var model = TVModel()
++
++    init() {
++        // 电视就是要看最高画质：把默认清晰度顶到 4K，实际取这条视频有的最高一档。
++        // 万一最高档解不出画面，播放页会自己往下降一档（见 TVPlayerScreen 的看门狗）。
++        QualityPreference[cellular: false] = .lines(2160)
++        QualityPreference[cellular: true] = .lines(2160)
++        NSLog("AWEDBG quality default=%@", QualityPreference[cellular: false].title)
++    }
 +
 +    var body: some Scene {
 +        WindowGroup {
@@ -3422,10 +3430,10 @@ index 0000000..cc30a3c
 +}
 diff --git a/AweTV/TVLive.swift b/AweTV/TVLive.swift
 new file mode 100644
-index 0000000..f75dcb2
+index 0000000..9c3c0fa
 --- /dev/null
 +++ b/AweTV/TVLive.swift
-@@ -0,0 +1,239 @@
+@@ -0,0 +1,298 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AVFoundation
 +import AweCore
@@ -3471,6 +3479,41 @@ index 0000000..f75dcb2
 +            .overlay(RoundedRectangle(cornerRadius: 30, style: .continuous).strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
 +        }
 +    }
++}
++
++/// 直播 FLV 那一路的画面：LivePlayer 自己拆 FLV、喂 AVSampleBufferDisplayLayer。
++/// Apple TV 的 HLS 只吃 fMP4 的 HEVC，抖音直播是 HEVC-in-TS，所以 HLS 那条路在电视上放不出来。
++final class LiveLayerHostView: UIView {
++    var stream: CALayer? {
++        didSet {
++            guard stream !== oldValue else { return }
++            oldValue?.removeFromSuperlayer()
++            if let stream { layer.addSublayer(stream); stream.frame = bounds }
++        }
++    }
++    override init(frame: CGRect) {
++        super.init(frame: frame)
++        backgroundColor = .black
++        isUserInteractionEnabled = false
++    }
++    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
++    override func layoutSubviews() {
++        super.layoutSubviews()
++        CATransaction.begin()
++        CATransaction.setDisableActions(true)
++        stream?.frame = bounds
++        CATransaction.commit()
++    }
++}
++
++struct LiveLayerHost: UIViewRepresentable {
++    let stream: CALayer
++    func makeUIView(context: Context) -> LiveLayerHostView {
++        let v = LiveLayerHostView()
++        v.stream = stream
++        return v
++    }
++    func updateUIView(_ v: LiveLayerHostView, context: Context) { v.stream = stream }
 +}
 +
 +/// 抖音的直播 HLS 不带 Referer/UA 会被挡成黑屏，AVPlayer 默认什么都不带。
@@ -3547,6 +3590,9 @@ index 0000000..f75dcb2
 +    @State private var resolved: LiveRoom?
 +    @State private var errorText: String?
 +    @State private var player = AVPlayer()
++    /// FLV 那一路（自己拆包，H.264/H.265 都能解）；HLS 是兜底
++    @State private var liveEngine = LivePlayer()
++    @State private var useFLV = false
 +
 +    private var playing: LiveRoom { resolved ?? room }
 +
@@ -3557,7 +3603,11 @@ index 0000000..f75dcb2
 +            Color.black.ignoresSafeArea()
 +
 +            if errorText == nil {
-+                LiveSurface(player: player).ignoresSafeArea()
++                if useFLV {
++                    LiveLayerHost(stream: liveEngine.layer).ignoresSafeArea()
++                } else {
++                    LiveSurface(player: player).ignoresSafeArea()
++                }
 +            }
 +
 +            VStack {
@@ -3587,13 +3637,13 @@ index 0000000..f75dcb2
 +            }
 +        }
 +        .task { await play() }
-+        .onDisappear { player.pause(); player.replaceCurrentItem(with: nil) }
++        .onDisappear { player.pause(); player.replaceCurrentItem(with: nil); liveEngine.close() }
 +        .onExitCommand { onClose() }
 +    }
 +
 +    private func play() async {
 +        var live = room
-+        // Apple TV 上没有 FLV 解码器，只认 HLS：房间信息里没带 HLS 就再问一次线路
++        // 线路信息不全就再问一次：先补 HLS，再补 FLV
 +        if live.hlsStreams.isEmpty {
 +            if let again = try? await AweClient.shared.resolveStreams(room), !again.hlsStreams.isEmpty { live = again }
 +        }
@@ -3602,11 +3652,28 @@ index 0000000..f75dcb2
 +        }
 +        resolved = live
 +
++        NSLog("AWEDBG live flv=%d hls=%d", live.streams.count, live.hlsStreams.count)
++        // 主路：FLV 自己拆包。Apple TV 的 HLS 只认 fMP4 封装的 HEVC，抖音直播是 HEVC-in-TS，HLS 放不出来
++        if !live.streams.isEmpty {
++            useFLV = true
++            await liveEngine.open(live)
++            for t in 0..<12 {
++                try? await Task.sleep(for: .seconds(1))
++                if Task.isCancelled { return }
++                if let e = liveEngine.error { NSLog("AWEDBG live flv err=%@", e); break }
++                if let s = liveEngine.size { NSLog("AWEDBG live flv ok=%dx%d", Int(s.width), Int(s.height)); return }
++                NSLog("AWEDBG live flv tick=%d waiting=%d", t, liveEngine.isWaiting ? 1 : 0)
++            }
++            NSLog("AWEDBG live flv no-picture")
++            liveEngine.close()
++            useFLV = false
++        }
++
 +        let lines = live.hlsStreams
 +        guard !lines.isEmpty else {
 +            errorText = live.streams.isEmpty
 +                ? "这场直播已经结束了。"
-+                : "这场直播只有 FLV 线路，Apple TV 自带播放器打不开（没有 FLV 解码器）。"
++                : "这场直播的线路都放不出画面。"
 +            return
 +        }
 +
@@ -3789,10 +3856,10 @@ index 0000000..3faace3
 +}
 diff --git a/AweTV/TVModel.swift b/AweTV/TVModel.swift
 new file mode 100644
-index 0000000..900d85d
+index 0000000..bfedcf3
 --- /dev/null
 +++ b/AweTV/TVModel.swift
-@@ -0,0 +1,239 @@
+@@ -0,0 +1,259 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import Foundation
@@ -3868,7 +3935,18 @@ index 0000000..900d85d
 +        do {
 +            switch t {
 +            case .recommended:
-+                let fresh = unique(try await client.recommended())
++                // 抖音推荐以竖屏为主，横屏的散在后面几页：一次多拉三页再排，横屏才凑得出来
++                var all: [Post] = []
++                var seen = Set<String>()
++                for page in 0..<3 {
++                    let items = page == 0 ? try await client.recommended() : try await client.recommendedMore()
++                    let fresh = items.filter { seen.insert($0.id).inserted }
++                    NSLog("AWEDBG page=%d got=%d wide=%d", page, fresh.count, fresh.filter { $0.aspect > 1.02 }.count)
++                    all += fresh
++                    if fresh.isEmpty { break }
++                }
++                let fresh = landscapeFirst(unique(all))
++                NSLog("AWEDBG rank total=%d wide=%d", fresh.count, fresh.filter { $0.aspect > 1.02 }.count)
 +                if !fresh.isEmpty || posts.isEmpty { posts = fresh }
 +                cursor = nil
 +            case .following:
@@ -3938,7 +4016,7 @@ index 0000000..900d85d
 +        do {
 +            switch t {
 +            case .recommended:
-+                added = append(try await client.recommendedMore())
++                added = append(landscapeFirst(unique(try await client.recommendedMore())))
 +            case .following:
 +                guard isSignedIn else { exhausted.insert(t.rawValue); return }
 +                let page = try await client.following(cursors[t.rawValue] ?? cursor)
@@ -3962,6 +4040,15 @@ index 0000000..900d85d
 +            emptyStreak += 1
 +            if emptyStreak >= 2 { exhausted.insert(t.rawValue) }
 +        }
++    }
++
++    /// 横屏优先：真的横过来的视频排前面，竖屏的排后面。已经在屏幕上的顺序不动，
++    /// 所以只在「整批换新」和「新来的一批」里排，不重排已经显示的卡片。
++    private func landscapeFirst(_ more: [Post]) -> [Post] {
++        let wide = more.filter { $0.aspect > 1.02 }
++        let tall = more.filter { $0.aspect <= 1.02 }
++        NSLog("AWEDBG rank batch=%d wide=%d tall=%d", more.count, wide.count, tall.count)
++        return wide + tall
 +    }
 +
 +    /// 同一批里可能重复（同城两次请求会撞），重复的 id 会让网格错位，先去重
@@ -4034,10 +4121,10 @@ index 0000000..900d85d
 +}
 diff --git a/AweTV/TVPlayerScreen.swift b/AweTV/TVPlayerScreen.swift
 new file mode 100644
-index 0000000..1342bc1
+index 0000000..742a6b2
 --- /dev/null
 +++ b/AweTV/TVPlayerScreen.swift
-@@ -0,0 +1,425 @@
+@@ -0,0 +1,436 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import SwiftUI
@@ -4179,12 +4266,23 @@ index 0000000..1342bc1
 +            try? await Task.sleep(for: .seconds(8))
 +            if Task.isCancelled { return }
 +            let before = pool.debugPlayback(post.id)
-+            NSLog("AWEDBG watchdog id=%@ %@", post.id, before)
-+            if before.contains("noslot") || before.contains("noitem")
-+                || before.contains("size=0x0") || before.contains("status=2") {
-+                pool.retryPlayback(post)
++            NSLog("AWEDBG watchdog id=%@ gears=%@ %@", post.id, post.qualities.map(\.title).joined(separator: "/"), before)
++            guard before.contains("noslot") || before.contains("noitem")
++                    || before.contains("size=0x0") || before.contains("status=2") else { return }
++            // 先原样重建一次
++            pool.retryPlayback(post)
++            try? await Task.sleep(for: .seconds(6))
++            var now = pool.debugPlayback(post.id)
++            NSLog("AWEDBG after-retry id=%@ %@", post.id, now)
++            // 还是没画面就一档一档往下退，退到能出画面为止（最多退两档）
++            var drops = 0
++            while drops < 2, now.contains("noslot") || now.contains("noitem")
++                    || now.contains("size=0x0") || now.contains("status=2") {
++                guard pool.lowerQuality(post) else { break }
++                drops += 1
 +                try? await Task.sleep(for: .seconds(6))
-+                NSLog("AWEDBG after-retry id=%@ %@", post.id, pool.debugPlayback(post.id))
++                now = pool.debugPlayback(post.id)
++                NSLog("AWEDBG after-drop%d id=%@ %@", drops, post.id, now)
 +            }
 +        }
 +        // 截图取证用：自动连切时每 2 秒把「现在该显示哪条 / 播放器绑的是哪条」打出来
@@ -4465,7 +4563,7 @@ index 0000000..1342bc1
 +}
 diff --git a/AweTV/TVRootView.swift b/AweTV/TVRootView.swift
 new file mode 100644
-index 0000000..d64b880
+index 0000000..19d3cb3
 --- /dev/null
 +++ b/AweTV/TVRootView.swift
 @@ -0,0 +1,428 @@
@@ -4838,7 +4936,7 @@ index 0000000..d64b880
 +    var body: some View {
 +        ZStack(alignment: .bottomLeading) {
 +            Color.black
-+            TVRemoteImage(url: post.poster ?? post.cover)
++            TVRemoteImage(url: post.poster ?? post.cover, fit: post.aspect > 1.02)
 +                .frame(width: Self.size.width, height: Self.size.height)
 +                .clipped()
 +
@@ -5027,10 +5125,10 @@ index 0000000..74c0f6b
 +}
 diff --git a/AweTV/TVTheme.swift b/AweTV/TVTheme.swift
 new file mode 100644
-index 0000000..cecab86
+index 0000000..6ebe8e1
 --- /dev/null
 +++ b/AweTV/TVTheme.swift
-@@ -0,0 +1,182 @@
+@@ -0,0 +1,184 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import SwiftUI
 +
@@ -5195,12 +5293,14 @@ index 0000000..cecab86
 +/// 封面图：加载中给一层渐变，失败不占位。
 +struct TVRemoteImage: View {
 +    let url: URL?
++    /// 横屏视频的封面不要裁：整幅放进去，两边留黑，一眼能看出这是横的
++    var fit = false
 +
 +    var body: some View {
 +        AsyncImage(url: url, transaction: Transaction(animation: .easeOut(duration: 0.2))) { phase in
 +            switch phase {
 +            case .success(let image):
-+                image.resizable().scaledToFill()
++                image.resizable().aspectRatio(contentMode: fit ? .fit : .fill)
 +            case .failure:
 +                placeholder
 +            default:
@@ -6062,13 +6162,24 @@ index 8dd2456..b356843 100644
  
      init(_ l: DYAweme.FeedLive) {
 diff --git a/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift b/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift
-index bc616be..5f5b9a4 100644
+index bc616be..98b39be 100644
 --- a/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift
 +++ b/Packages/AweCore/Sources/AweCore/Public/PlayerPool.swift
-@@ -202,9 +202,29 @@ public final class PlayerPool {
+@@ -202,9 +202,40 @@ public final class PlayerPool {
          DYStreamStore.shared.setKept(nil, owner: ObjectIdentifier(self))
      }
  
++    /// 最高档解不出画面时降一档再试。返回 false 表示已经是最低档了。
++    public func lowerQuality(_ post: Post) -> Bool {
++        let lines = post.qualities.compactMap { q -> Int? in if case .lines(let n) = q { return n } else { return nil } }.sorted(by: >)
++        let now = DYVideoQuality.override(for: post.id) ?? lines.first ?? 0
++        guard let next = lines.first(where: { $0 < now }) else { return false }
++        NSLog("AWEDBG quality drop id=%@ from=%d to=%d", post.id, now, next)
++        DYVideoQuality.setOverride(next, for: post.id)
++        retryPlayback(post)
++        return true
++    }
++
 +    /// 画面一直不出来时重建一次：把这条的播放器扔掉重新装片源、重新绑画面。
 +    /// 真机上「有声无画」就是画面永远不出来的那种，用户不用退出应用重进。
 +    public func retryPlayback(_ post: Post) {
