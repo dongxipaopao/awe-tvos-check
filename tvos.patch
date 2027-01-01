@@ -3422,10 +3422,10 @@ index 0000000..cc30a3c
 +}
 diff --git a/AweTV/TVLive.swift b/AweTV/TVLive.swift
 new file mode 100644
-index 0000000..93ad54f
+index 0000000..ff2de85
 --- /dev/null
 +++ b/AweTV/TVLive.swift
-@@ -0,0 +1,174 @@
+@@ -0,0 +1,182 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AVFoundation
 +import AweCore
@@ -3479,6 +3479,10 @@ index 0000000..93ad54f
 +    let onClose: () -> Void
 +
 +    @State private var resolved: LiveRoom?
++    @State private var errorText: String?
++    @State private var player = AVPlayer()
++
++    private var playing: LiveRoom { resolved ?? room }
 +
 +    /// 抖音的直播 HLS 不带 Referer/UA 会被挡成黑屏，AVPlayer 默认什么都不带
 +    private func makeItem(_ url: URL) -> AVPlayerItem {
@@ -3490,86 +3494,90 @@ index 0000000..93ad54f
 +        ])
 +        return AVPlayerItem(asset: asset)
 +    }
-+    @State private var errorText: String?
-+    @State private var player = AVPlayer()
-+
-+    private var playing: LiveRoom { resolved ?? room }
 +
 +    var body: some View {
 +        ZStack {
 +            Color.black.ignoresSafeArea()
 +
-+            if playing.hlsStreams.first != nil {
++            if errorText == nil {
 +                LiveSurface(player: player).ignoresSafeArea()
-+                VStack {
-+                    HStack(alignment: .top) {
-+                        VStack(alignment: .leading, spacing: 8) {
-+                            Text(room.title).font(.system(size: 28, weight: .semibold)).lineLimit(2)
-+                            Text("@" + room.owner.name + " · " + room.viewers + " 在看")
-+                                .font(.system(size: 20))
-+                                .foregroundStyle(TVPalette.dim)
-+                        }
-+                        Spacer()
-+                        Button("关闭") { onClose() }.buttonStyle(TVPillStyle())
++            }
++
++            VStack {
++                HStack(alignment: .top) {
++                    VStack(alignment: .leading, spacing: 8) {
++                        Text(room.title).font(.system(size: 28, weight: .semibold)).lineLimit(2)
++                        Text("@" + room.owner.name + " · " + room.viewers + " 在看")
++                            .font(.system(size: 20))
++                            .foregroundStyle(TVPalette.dim)
 +                    }
-+                    .padding(48)
 +                    Spacer()
++                    Button("关闭") { onClose() }.buttonStyle(TVPillStyle())
 +                }
-+            } else if let errorText {
-+                VStack(spacing: 24) {
++                .padding(48)
++
++                Spacer()
++
++                if let errorText {
 +                    Text(errorText)
 +                        .font(.system(size: 24))
 +                        .foregroundStyle(TVPalette.dim)
 +                        .multilineTextAlignment(.center)
-+                    Button("关闭") { onClose() }.buttonStyle(TVPillStyle())
++                        .padding(.bottom, 120)
++                } else if resolved == nil {
++                    ProgressView().padding(.bottom, 120)
 +                }
-+            } else {
-+                ProgressView()
 +            }
 +        }
-+        .task {
-+            var live = room
-+            // Apple TV 上没有 FLV 解码器，只认 HLS：房间信息里没带 HLS 就再问一次线路
-+            if live.hlsStreams.isEmpty {
-+                if let again = try? await AweClient.shared.resolveStreams(room) {
-+                    if !again.hlsStreams.isEmpty { live = again }
-+                }
-+            }
-+            if live.hlsStreams.isEmpty, live.streams.isEmpty, let again = try? await AweClient.shared.resolve(room) {
-+                live = again
-+            }
-+            resolved = live
-+            guard let url = live.hlsStreams.first else {
-+                errorText = live.streams.isEmpty
-+                    ? "这场直播已经结束了。"
-+                    : "这场直播只有 FLV 线路，Apple TV 自带播放器打不开（没有 FLV 解码器）。"
-+                return
-+            }
-+            NSLog("AWEDBG live url=%@ scheme=%@", url.absoluteString, url.scheme ?? "-")
-+            player.replaceCurrentItem(with: makeItem(url))
-+            player.play()
-+            // 起不来要说话：黑着屏不给原因，和「播不了」分不出来
-+            for i in 0..<14 {
-+                try? await Task.sleep(for: .seconds(1))
-+                if Task.isCancelled { return }
-+                if let item = player.currentItem {
-+                    NSLog("AWEDBG live tick=%d status=%d size=%dx%d tcs=%d err=%@",
-+                          i, item.status.rawValue, Int(item.presentationSize.width), Int(item.presentationSize.height),
-+                          player.timeControlStatus.rawValue, item.error?.localizedDescription ?? "-")
-+                    if item.status == .failed {
-+                        errorText = "这条直播线路打不开：" + (item.error?.localizedDescription ?? "播放失败")
-+                        player.replaceCurrentItem(with: nil)
-+                        return
-+                    }
-+                    // 真的出画面了才算播上：只看 timeControlStatus 会被「在播但没画面」骗过去
-+                    if item.status == .readyToPlay, item.presentationSize.width > 0 { return }
-+                }
-+            }
-+            errorText = "这条直播线路一直没出画面（可能已经结束）。"
-+            player.replaceCurrentItem(with: nil)
-+        }
++        .task { await play() }
 +        .onDisappear { player.pause(); player.replaceCurrentItem(with: nil) }
 +        .onExitCommand { onClose() }
++    }
++
++    private func play() async {
++        var live = room
++        // Apple TV 上没有 FLV 解码器，只认 HLS：房间信息里没带 HLS 就再问一次线路
++        if live.hlsStreams.isEmpty {
++            if let again = try? await AweClient.shared.resolveStreams(room), !again.hlsStreams.isEmpty { live = again }
++        }
++        if live.hlsStreams.isEmpty, live.streams.isEmpty, let again = try? await AweClient.shared.resolve(room) {
++            live = again
++        }
++        resolved = live
++
++        let lines = live.hlsStreams
++        guard !lines.isEmpty else {
++            errorText = live.streams.isEmpty
++                ? "这场直播已经结束了。"
++                : "这场直播只有 FLV 线路，Apple TV 自带播放器打不开（没有 FLV 解码器）。"
++            return
++        }
++
++        // 一条一条试：高清档多是 HEVC，某些机器解不了，能出画面的那条才算数
++        for (i, url) in lines.enumerated() {
++            NSLog("AWEDBG live try=%d url=%@", i, url.absoluteString)
++            player.replaceCurrentItem(with: makeItem(url))
++            player.play()
++            var shown = false
++            for t in 0..<4 {
++                try? await Task.sleep(for: .seconds(1))
++                if Task.isCancelled { return }
++                guard let item = player.currentItem else { break }
++                NSLog("AWEDBG live try=%d tick=%d status=%d size=%dx%d tcs=%d err=%@",
++                      i, t, item.status.rawValue, Int(item.presentationSize.width), Int(item.presentationSize.height),
++                      player.timeControlStatus.rawValue, item.error?.localizedDescription ?? "-")
++                if item.status == .failed { break }
++                // 真的出画面才算播上：只看 timeControlStatus 会被「在播但没画面」骗过去
++                if item.status == .readyToPlay, item.presentationSize.width > 0 { shown = true; break }
++            }
++            if shown {
++                NSLog("AWEDBG live ok=%d", i)
++                return
++            }
++            player.pause()
++            player.replaceCurrentItem(with: nil)
++        }
++        errorText = "这场直播的线路都放不出画面（可能已经结束，或者只有 Apple TV 解不了的格式）。"
 +    }
 +}
 +
