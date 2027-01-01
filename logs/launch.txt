@@ -1,51 +1,51 @@
-com.huami.awetv: 9333
+com.huami.awetv: 8195
 --- launch state ---
-9333	0	UIKitApplication:com.huami.awetv[65bb][rb-legacy]
-9333	0	UIKitApplication:com.huami.awetv[65bb][rb-legacy]
-com.huami.awetv: 10501
-10501	0	UIKitApplication:com.huami.awetv[d40e][rb-legacy]
-com.huami.awetv: 11914
-11914	0	UIKitApplication:com.huami.awetv[38ce][rb-legacy]
-com.huami.awetv: 13048
-13048	0	UIKitApplication:com.huami.awetv[e720][rb-legacy]
-com.huami.awetv: 14356
-14356	0	UIKitApplication:com.huami.awetv[3b00][rb-legacy]
-com.huami.awetv: 15705
-15705	0	UIKitApplication:com.huami.awetv[b2d9][rb-legacy]
-com.huami.awetv: 17091
-17091	0	UIKitApplication:com.huami.awetv[5f47][rb-legacy]
-com.huami.awetv: 18457
-com.huami.awetv: 19461
-com.huami.awetv: 20454
-com.huami.awetv: 22371
-com.huami.awetv: 23366
+8195	0	UIKitApplication:com.huami.awetv[9dd3][rb-legacy]
+8195	0	UIKitApplication:com.huami.awetv[9dd3][rb-legacy]
+com.huami.awetv: 9176
+9176	0	UIKitApplication:com.huami.awetv[ebdb][rb-legacy]
+com.huami.awetv: 10989
+10989	0	UIKitApplication:com.huami.awetv[427f][rb-legacy]
+com.huami.awetv: 11920
+11920	0	UIKitApplication:com.huami.awetv[54b7][rb-legacy]
+com.huami.awetv: 13543
+13543	0	UIKitApplication:com.huami.awetv[df12][rb-legacy]
+com.huami.awetv: 14542
+14542	0	UIKitApplication:com.huami.awetv[b4a1][rb-legacy]
+com.huami.awetv: 15970
+15970	0	UIKitApplication:com.huami.awetv[dbfd][rb-legacy]
+com.huami.awetv: 17331
+com.huami.awetv: 18326
+com.huami.awetv: 19467
+com.huami.awetv: 21248
+com.huami.awetv: 22407
 total 0
-drwxr-xr-x  4 runner  staff  128 Jan  1 14:12 h264_ts
-drwxr-xr-x  5 runner  staff  160 Jan  1 14:13 hevc_fmp4
-drwxr-xr-x  4 runner  staff  128 Jan  1 14:12 hevc_ts
+drwxr-xr-x  4 runner  staff  128 Jan  1 17:15 h264_ts
+drwxr-xr-x  5 runner  staff  160 Jan  1 17:15 hevc_fmp4
+drwxr-xr-x  4 runner  staff  128 Jan  1 17:15 hevc_ts
 
 /Users/runner/work/awe-tvos-check/awe-tvos-check/fixtures/h264_ts:
 total 1288
--rw-r--r--  1 runner  staff     141 Jan  1 14:12 index.m3u8
--rw-r--r--  1 runner  staff  651420 Jan  1 14:12 seg000.ts
+-rw-r--r--  1 runner  staff     141 Jan  1 17:15 index.m3u8
+-rw-r--r--  1 runner  staff  651420 Jan  1 17:15 seg000.ts
 
 /Users/runner/work/awe-tvos-check/awe-tvos-check/fixtures/hevc_fmp4:
 total 912
--rw-r--r--  1 runner  staff     168 Jan  1 14:13 index.m3u8
--rw-r--r--  1 runner  staff    3784 Jan  1 14:13 init.mp4
--rw-r--r--  1 runner  staff  455929 Jan  1 14:13 seg000.m4s
+-rw-r--r--  1 runner  staff     168 Jan  1 17:15 index.m3u8
+-rw-r--r--  1 runner  staff    3784 Jan  1 17:15 init.mp4
+-rw-r--r--  1 runner  staff  455929 Jan  1 17:15 seg000.m4s
 
 /Users/runner/work/awe-tvos-check/awe-tvos-check/fixtures/hevc_ts:
 total 968
--rw-r--r--  1 runner  staff     141 Jan  1 14:12 index.m3u8
--rw-r--r--  1 runner  staff  488988 Jan  1 14:12 seg000.ts
+-rw-r--r--  1 runner  staff     141 Jan  1 17:15 index.m3u8
+-rw-r--r--  1 runner  staff  488988 Jan  1 17:15 seg000.ts
 fixtures http 200
-com.huami.awetv: 28819
-28819	0	UIKitApplication:com.huami.awetv[f98f][rb-legacy]
-com.huami.awetv: 29806
-29806	0	UIKitApplication:com.huami.awetv[94a7][rb-legacy]
-com.huami.awetv: 30552
-30552	0	UIKitApplication:com.huami.awetv[0d71][rb-legacy]
-30552	0	UIKitApplication:com.huami.awetv[0d71][rb-legacy]
-com.huami.awetv: 31737
-com.huami.awetv: 32863
+com.huami.awetv: 26731
+26731	0	UIKitApplication:com.huami.awetv[4d90][rb-legacy]
+com.huami.awetv: 27728
+27728	0	UIKitApplication:com.huami.awetv[90a6][rb-legacy]
+com.huami.awetv: 28715
+28715	0	UIKitApplication:com.huami.awetv[27fc][rb-legacy]
+28715	0	UIKitApplication:com.huami.awetv[27fc][rb-legacy]
+com.huami.awetv: 30122
+com.huami.awetv: 31116
