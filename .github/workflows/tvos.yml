@@ -114,6 +114,13 @@ jobs:
           sleep 30
           xcrun simctl io "$DEV" screenshot shot-player-next.png || true
           xcrun simctl spawn "$DEV" launchctl list 2>/dev/null | grep -i awe >> launch.txt || true
+          # 切走再切回来：推荐 → 同城 → 推荐，验证推荐不会变成空的（Dong 复现的那条路）
+          xcrun simctl terminate "$DEV" com.huami.awetv >/dev/null 2>&1 || true
+          sleep 2
+          xcrun simctl launch "$DEV" com.huami.awetv -tvStartTab recommended -tvTabCycle 1 >> launch.txt 2>&1 || true
+          sleep 26
+          xcrun simctl io "$DEV" screenshot shot-tabcycle.png || true
+
           # 搜索：不登录能不能搜（空结果或报错就说明匿名搜索被挡）
           xcrun simctl terminate "$DEV" com.huami.awetv >/dev/null 2>&1 || true
           sleep 2
