@@ -3856,10 +3856,10 @@ index 0000000..3faace3
 +}
 diff --git a/AweTV/TVModel.swift b/AweTV/TVModel.swift
 new file mode 100644
-index 0000000..bfedcf3
+index 0000000..8001ec7
 --- /dev/null
 +++ b/AweTV/TVModel.swift
-@@ -0,0 +1,259 @@
+@@ -0,0 +1,289 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +import AweCore
 +import Foundation
@@ -3935,15 +3935,22 @@ index 0000000..bfedcf3
 +        do {
 +            switch t {
 +            case .recommended:
-+                // 抖音推荐以竖屏为主，横屏的散在后面几页：一次多拉三页再排，横屏才凑得出来
 +                var all: [Post] = []
 +                var seen = Set<String>()
-+                for page in 0..<3 {
++                // 主推荐流多拉几页：抖音以竖屏为主，横屏散在后面，多拉才凑得出来
++                for page in 0..<4 {
 +                    let items = page == 0 ? try await client.recommended() : try await client.recommendedMore()
 +                    let fresh = items.filter { seen.insert($0.id).inserted }
 +                    NSLog("AWEDBG page=%d got=%d wide=%d", page, fresh.count, fresh.filter { $0.aspect > 1.02 }.count)
 +                    all += fresh
 +                    if fresh.isEmpty { break }
++                }
++                // 兴趣方向：影视 / 音乐 / 科技 / 美食 / 健身。用热榜里对得上的话题补内容
++                for t in await interestTopics() {
++                    guard let page = try? await client.posts(on: t, nil) else { continue }
++                    let fresh = page.items.filter { seen.insert($0.id).inserted }
++                    NSLog("AWEDBG topic=%@ got=%d wide=%d", t.title, fresh.count, fresh.filter { $0.aspect > 1.02 }.count)
++                    all += fresh
 +                }
 +                let fresh = landscapeFirst(unique(all))
 +                NSLog("AWEDBG rank total=%d wide=%d", fresh.count, fresh.filter { $0.aspect > 1.02 }.count)
@@ -4040,6 +4047,29 @@ index 0000000..bfedcf3
 +            emptyStreak += 1
 +            if emptyStreak >= 2 { exhausted.insert(t.rawValue) }
 +        }
++    }
++
++    /// 他关注的几个方向。热榜里标题对得上的话题，各取一批视频补进推荐
++    private static let interestWords: [String] = [
++        "影视", "电影", "剧", "综艺", "动漫",
++        "音乐", "歌", "演唱会", "舞台", "乐器",
++        "科技", "数码", "手机", "电脑", "AI", "评测",
++        "美食", "吃", "菜", "做饭", "探店", "烘焙",
++        "健身", "运动", "减肥", "瑜伽", "跑步", "增肌",
++    ]
++
++    private func interestTopics() async -> [HotTopic] {
++        var out: [HotTopic] = []
++        var titles = Set<String>()
++        for board in [HotBoard.hot, .fun, .seeding] {
++            let topics = await client.hotTopics(board)
++            for t in topics where Self.interestWords.contains(where: { t.title.localizedCaseInsensitiveContains($0) }) {
++                if titles.insert(t.title).inserted { out.append(t) }
++            }
++            if out.count >= 5 { break }
++        }
++        NSLog("AWEDBG topics picked=%@", out.map(\.title).joined(separator: " | "))
++        return Array(out.prefix(5))
 +    }
 +
 +    /// 横屏优先：真的横过来的视频排前面，竖屏的排后面。已经在屏幕上的顺序不动，
